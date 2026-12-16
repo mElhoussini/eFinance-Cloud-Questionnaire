@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>eFinance Cloud — Virtual Datacenter Questionnaire</title>
-  <!-- Tailwind CSS CDN -->
+  <title>eFinance Cloud — Virtual Datacenter (VDC) Sizing Questionnaire</title>
+  <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --ef-navy: #14284B;
@@ -23,9 +23,12 @@
       color: #0F172A;
       -webkit-tap-highlight-color: transparent;
     }
+    .ef-navy-bg {
+      background: radial-gradient(circle at top right, #1e293b 0%, #0b162c 60%, #070e1d 100%);
+    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    /* Prevent iOS zoom on form inputs */
+    /* Prevent mobile auto-zoom on form inputs */
     input, select, textarea { font-size: 16px !important; }
     @media (min-width: 768px) {
       input, select, textarea { font-size: 0.875rem !important; }
@@ -37,228 +40,511 @@
     }
     .toggle-track { transition: background-color 0.2s ease; }
     .toggle-thumb { transition: transform 0.2s ease; }
+
+    /* Official A4 PDF Sheet Styling */
+    .a4-sheet {
+      width: 100%;
+      max-width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      margin: 0 auto;
+      padding: 14mm 12mm;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.2);
+      color: #0f172a;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+    .pdf-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+    }
+    .pdf-table th {
+      background-color: #0b162c;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 6px 8px;
+      border: 1px solid #0b162c;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .pdf-table td {
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 10.5px;
+      vertical-align: top;
+    }
+    .pdf-table tr:nth-child(even) td {
+      background-color: #f8fafc;
+    }
+    .pdf-section-title {
+      background-color: #e2e8f0;
+      color: #0b162c;
+      font-weight: 800;
+      padding: 5px 8px;
+      border-left: 4px solid #DA291C;
+      font-size: 11px;
+      text-transform: uppercase;
+      margin-top: 12px;
+      margin-bottom: 6px;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #pdfModalContainer, #pdfModalContainer * {
+        visibility: visible;
+      }
+      #pdfModalContainer {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .a4-sheet {
+        box-shadow: none !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 10mm !important;
+      }
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col pb-24 lg:pb-10">
+<body class="min-h-screen flex flex-col">
 
-  <!-- TOAST NOTIFICATION CONTAINER (Replaces alert()) -->
-  <div id="toastContainer" class="fixed top-20 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="no-print fixed top-20 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- TOP CORPORATE HEADER (No White Logo Box) -->
-  <header class="sticky top-0 z-40 bg-[#0B192C] text-white shadow-lg border-b-4 border-[#DA291C]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
-      <div class="min-w-0">
+  <!-- ========================================================= -->
+  <!-- 1. WELCOME LANDING SCREEN                                 -->
+  <!-- ========================================================= -->
+  <section id="welcomeScreen" class="ef-navy-bg text-white min-h-screen flex flex-col justify-between">
+    <!-- Top Header -->
+    <header class="max-w-7xl w-full mx-auto px-4 sm:px-8 pt-6 pb-4 flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/80">
+      <div>
+        <span class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">eFinance <span class="text-red-500">Cloud</span></span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 sm:gap-5 text-xs sm:text-sm">
+        <a href="mailto:cloud-tech-sales@efinance.com.eg" class="flex items-center gap-2 bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 px-3.5 py-2 rounded-xl transition">
+          <svg class="w-4 h-4 text-red-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          <div>
+            <div class="font-semibold text-white">Contact Us</div>
+            <div class="text-[11px] text-slate-400">cloud-tech-sales@efinance.com.eg</div>
+          </div>
+        </a>
+        <button type="button" onclick="toggleGuideModal(true)" class="flex items-center gap-2 bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 px-3.5 py-2 rounded-xl transition text-left">
+          <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <div>
+            <div class="font-semibold text-white">Document Guide</div>
+            <div class="text-[11px] text-slate-400">Sizing Instructions</div>
+          </div>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Hero + Competitive Advantages -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-8 py-8 sm:py-12">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <!-- Left Column: Hero & CTA -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="text-xl sm:text-2xl font-extrabold tracking-widest uppercase text-white">
+            WELCOME TO EFINANCE CLOUD
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight text-white">
+            Virtual Datacenter (VDC) Sizing Questionnaire
+          </h1>
+          <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+            An interactive 5-step sizing portal designed for enterprise clients and government partners to accurately specify compute, storage, networking, security, and managed services requirements.
+          </p>
+
+          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h2 class="text-lg font-bold text-white">Simplify Your Cloud Architecture Journey</h2>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Specify your workload needs, download an official structured A4 PDF specification instantly, and dispatch your technical requirements directly to the <span class="text-white font-semibold">cloud tech sales team</span>.
+            </p>
+          </div>
+
+          <!-- 4 Key Steps Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
+              <div class="text-red-400 font-bold text-sm mb-1">1. Compute &amp; Storage</div>
+              <p class="text-xs text-slate-400">Sizing across Production, Pre-Prod, Dev, and Test environments in TB.</p>
+            </div>
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
+              <div class="text-red-400 font-bold text-sm mb-1">2. Network &amp; Security</div>
+              <p class="text-xs text-slate-400">Edge NGFW, WAF, WAN aggregation, VPN, and internet breakouts.</p>
+            </div>
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
+              <div class="text-red-400 font-bold text-sm mb-1">3. OpenShift &amp; Backup</div>
+              <p class="text-xs text-slate-400">Container clusters and automated backup retention tiers.</p>
+            </div>
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
+              <div class="text-red-400 font-bold text-sm mb-1">4. 24/7 Managed Services</div>
+              <p class="text-xs text-slate-400">Infrastructure, SOC/NOC, and DBA operational support tiers.</p>
+            </div>
+          </div>
+
+          <!-- Primary CTA -->
+          <div class="pt-2">
+            <button type="button" onclick="enterQuestionnaire()" class="w-full sm:w-auto px-8 py-4 bg-red-600 hover:bg-red-500 active:bg-red-700 text-white font-bold text-base sm:text-lg rounded-2xl shadow-xl shadow-red-900/40 transition flex items-center justify-center gap-3 cursor-pointer">
+              <span>Start Sizing Questionnaire</span>
+              <span class="text-xl">&rarr;</span>
+            </button>
+            <p class="text-xs text-slate-400 mt-3">
+              Estimated time: 5–8 minutes &bull; Requires basic contact &amp; workload overview in Step 1
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Column: Our Competitive Advantages -->
+        <div class="lg:col-span-6">
+          <div class="bg-slate-900/75 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl">
+            <div class="mb-6">
+              <span class="text-xs font-bold uppercase tracking-wider text-red-400">Why eFinance Cloud</span>
+              <h2 class="text-2xl font-extrabold text-white mt-1">Our Competitive Advantages</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="bg-slate-950/70 border border-slate-800/90 rounded-2xl p-4 hover:border-slate-700 transition">
+                <h3 class="font-bold text-white text-sm mb-1.5">Elite Sovereign Cloud Stack</h3>
+                <p class="text-xs text-slate-400 leading-relaxed">A robust technology stack supported by 25+ leading vendors, delivering unmatched performance.</p>
+              </div>
+
+              <div class="bg-slate-950/70 border border-slate-800/90 rounded-2xl p-4 hover:border-slate-700 transition">
+                <h3 class="font-bold text-white text-sm mb-1.5">Multiple Availability Zones</h3>
+                <p class="text-xs text-slate-400 leading-relaxed">Multiple availability zones ensure high availability and business continuity across Egypt.</p>
+              </div>
+
+              <div class="bg-slate-950/70 border border-slate-800/90 rounded-2xl p-4 hover:border-slate-700 transition">
+                <h3 class="font-bold text-white text-sm mb-1.5">Stress-Free Cloud Management</h3>
+                <p class="text-xs text-slate-400 leading-relaxed">Comprehensive managed services and 24/7 operations for smooth day-to-day execution.</p>
+              </div>
+
+              <div class="bg-slate-950/70 border border-slate-800/90 rounded-2xl p-4 hover:border-slate-700 transition">
+                <h3 class="font-bold text-white text-sm mb-1.5">Tailored Cloud Solutions</h3>
+                <p class="text-xs text-slate-400 leading-relaxed">Customized offerings with a rich catalog of 150+ enterprise cloud products.</p>
+              </div>
+
+              <div class="bg-slate-950/70 border border-slate-800/90 rounded-2xl p-4 hover:border-slate-700 transition">
+                <h3 class="font-bold text-white text-sm mb-1.5">Trusted Accreditation &amp; Compliance</h3>
+                <p class="text-xs text-slate-400 leading-relaxed">Over 10 national and international accreditations ensuring strict industry standards.</p>
+              </div>
+
+              <div class="bg-slate-950/70 border border-slate-800/90 rounded-2xl p-4 hover:border-slate-700 transition">
+                <h3 class="font-bold text-white text-sm mb-1.5">Extensive Security Suite</h3>
+                <p class="text-xs text-slate-400 leading-relaxed">A comprehensive suite of multiple security products to safeguard your data &amp; systems.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Our Certifications & Accreditations -->
+      <div class="mt-12 pt-10 border-t border-slate-800/80">
+        <div class="mb-6">
+          <span class="text-xs font-bold uppercase tracking-wider text-red-400">Compliance &amp; Trust</span>
+          <h2 class="text-2xl font-extrabold text-white mt-1">Our Certifications &amp; Accreditations</h2>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <!-- 1. NTRA -->
+          <div class="rounded-2xl overflow-hidden border border-slate-700/80 bg-white flex flex-col">
+            <div class="bg-[#0b2249] text-white text-center font-bold text-xs sm:text-sm py-3 px-2 min-h-[52px] flex items-center justify-center">
+              NTRA Regulated Cloud Provider
+            </div>
+            <div class="p-4 flex-1 flex flex-col items-center justify-center text-center">
+              <div class="text-slate-900 font-extrabold text-xl tracking-wider">NTRA</div>
+              <div class="text-[10px] text-slate-500 mt-1">National Telecom Regulatory Authority</div>
+            </div>
+          </div>
+
+          <!-- 2. FRA -->
+          <div class="rounded-2xl overflow-hidden border border-slate-700/80 bg-white flex flex-col">
+            <div class="bg-[#0b2249] text-white text-center font-bold text-xs sm:text-sm py-3 px-2 min-h-[52px] flex items-center justify-center">
+              FRA Certified
+            </div>
+            <div class="p-4 flex-1 flex flex-col items-center justify-center text-center">
+              <div class="text-slate-900 font-extrabold text-base">FRA</div>
+              <div class="text-[10px] text-slate-600 font-semibold mt-0.5">Financial Regulatory Authority</div>
+            </div>
+          </div>
+
+          <!-- 3. VMware Cloud Verified -->
+          <div class="rounded-2xl overflow-hidden border border-slate-700/80 bg-white flex flex-col">
+            <div class="bg-[#0b2249] text-white text-center font-bold text-xs sm:text-sm py-3 px-2 min-h-[52px] flex items-center justify-center">
+              VMware Verified Cloud Provider
+            </div>
+            <div class="p-4 flex-1 flex flex-col items-center justify-center text-center">
+              <div class="text-slate-800 font-extrabold text-sm">vmware <span class="text-sky-600">CLOUD</span></div>
+              <div class="text-[11px] font-bold text-emerald-600 tracking-wide mt-0.5">VERIFIED</div>
+            </div>
+          </div>
+
+          <!-- 4. VMware Sovereign Cloud -->
+          <div class="rounded-2xl overflow-hidden border border-slate-700/80 bg-white flex flex-col">
+            <div class="bg-[#0b2249] text-white text-center font-bold text-xs sm:text-sm py-3 px-2 min-h-[52px] flex items-center justify-center">
+              VMware Sovereign Cloud Provider
+            </div>
+            <div class="p-4 flex-1 flex flex-col items-center justify-center text-center">
+              <div class="text-slate-800 font-extrabold text-sm">vmware <span class="text-sky-600">CLOUD</span></div>
+              <span class="mt-1 px-2 py-0.5 bg-[#0b2249] text-white text-[9px] font-bold rounded tracking-wider">SOVEREIGN CLOUD</span>
+            </div>
+          </div>
+
+          <!-- 5. PCI-DSS -->
+          <div class="rounded-2xl overflow-hidden border border-slate-700/80 bg-white flex flex-col">
+            <div class="bg-[#0b2249] text-white text-center font-bold text-xs sm:text-sm py-3 px-2 min-h-[52px] flex items-center justify-center">
+              PCI-DSS
+            </div>
+            <div class="p-4 flex-1 flex flex-col items-center justify-center text-center">
+              <div class="text-teal-800 font-extrabold text-xl">pci <span class="text-xs font-bold text-emerald-600">DSS Certified</span></div>
+            </div>
+          </div>
+
+          <!-- 6. ISO 9001 -->
+          <div class="rounded-2xl overflow-hidden border border-slate-700/80 bg-white flex flex-col">
+            <div class="bg-[#0b2249] text-white text-center font-bold text-xs sm:text-sm py-3 px-2 min-h-[52px] flex items-center justify-center">
+              Quality Management
+            </div>
+            <div class="p-4 flex-1 flex flex-col items-center justify-center text-center">
+              <div class="w-14 h-14 rounded-full border-2 border-slate-600 flex flex-col items-center justify-center">
+                <span class="text-[10px] font-extrabold text-slate-800">ISO</span>
+                <span class="text-xs font-extrabold text-slate-900">9001</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 7. ISO 27001 / 27017 / 27018 -->
+          <div class="rounded-2xl overflow-hidden border border-slate-700/80 bg-white flex flex-col">
+            <div class="bg-[#0b2249] text-white text-center font-bold text-xs sm:text-sm py-3 px-2 min-h-[52px] flex items-center justify-center">
+              Information Security
+            </div>
+            <div class="p-4 flex-1 flex items-center justify-center gap-1.5">
+              <div class="w-11 h-11 rounded-full border border-slate-600 flex flex-col items-center justify-center">
+                <span class="text-[8px] font-bold text-slate-700">ISO</span>
+                <span class="text-[10px] font-extrabold text-slate-900">27001</span>
+              </div>
+              <div class="w-11 h-11 rounded-full border border-slate-600 flex flex-col items-center justify-center">
+                <span class="text-[8px] font-bold text-slate-700">ISO</span>
+                <span class="text-[10px] font-extrabold text-slate-900">27017</span>
+              </div>
+              <div class="w-11 h-11 rounded-full border border-slate-600 flex flex-col items-center justify-center">
+                <span class="text-[8px] font-bold text-slate-700">ISO</span>
+                <span class="text-[10px] font-extrabold text-slate-900">27018</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 8. ISO 20000 -->
+          <div class="rounded-2xl overflow-hidden border border-slate-700/80 bg-white flex flex-col">
+            <div class="bg-[#0b2249] text-white text-center font-bold text-xs sm:text-sm py-3 px-2 min-h-[52px] flex items-center justify-center">
+              IT Service Management
+            </div>
+            <div class="p-4 flex-1 flex flex-col items-center justify-center text-center">
+              <div class="w-14 h-14 rounded-full border-2 border-slate-600 flex flex-col items-center justify-center">
+                <span class="text-[10px] font-extrabold text-slate-800">ISO</span>
+                <span class="text-xs font-extrabold text-slate-900">20000</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Strip -->
+    <footer class="border-t border-slate-800/90 bg-slate-950/60 py-5 px-4 sm:px-8">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-300">
+        <div class="flex flex-wrap items-center gap-4">
+          <span class="font-bold text-white">What you will receive:</span>
+          <span class="text-emerald-400 font-medium">&#10003; Your Requirements Structured PDF</span>
+          <span class="text-emerald-400 font-medium">&#10003; Cloud Tech Sales Response within 24 hours</span>
+        </div>
+        <div class="text-slate-400">
+          eFinance &bull; Copyright &copy; eFinance Cloud. All rights reserved.
+        </div>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 2. INTERACTIVE 5-STEP QUESTIONNAIRE APP                   -->
+  <!-- ========================================================= -->
+  <section id="formApp" class="hidden flex-1 flex-col pb-24 lg:pb-10">
+    <!-- Top Bar (Clean Branding — No Old White Logo Box) -->
+    <div class="no-print bg-[#0b162c] text-white border-b-4 border-[#DA291C] sticky top-0 z-30 shadow-lg">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="inline-block bg-[#DA291C] text-white text-[10px] sm:text-xs font-extrabold tracking-widest uppercase px-2.5 py-0.5 rounded-md">
+              EFINANCE CLOUD
+            </span>
+            <span class="hidden sm:inline text-xs text-slate-300">Enterprise Infrastructure Presales</span>
+          </div>
+          <div class="text-base sm:text-xl font-extrabold mt-0.5">Virtual Datacenter Questionnaire</div>
+        </div>
         <div class="flex items-center gap-2">
-          <span class="inline-block bg-[#DA291C] text-white text-[10px] sm:text-xs font-extrabold tracking-wider uppercase px-2.5 py-0.5 rounded-md">
-            eFinance Cloud
-          </span>
-          <span class="hidden sm:inline-block text-xs text-slate-300 font-medium">Enterprise Infrastructure Presales</span>
+          <button type="button" onclick="backToWelcome()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition">
+            &larr; Welcome
+          </button>
+          <button type="button" onclick="openResetModal()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition" title="Reset All Fields">
+            Reset
+          </button>
+          <button type="button" onclick="attemptJumpToStep(5)" class="px-3.5 py-2 rounded-xl bg-[#DA291C] hover:bg-[#B51E13] text-xs font-bold text-white shadow transition">
+            Submit &rarr;
+          </button>
         </div>
-        <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate mt-1">
-          Virtual Datacenter Questionnaire
-        </h1>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button type="button" onclick="openResetModal()" title="Reset Form"
-          class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 transition flex items-center justify-center">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-        </button>
-        <button type="button" onclick="attemptJumpToStep(5)"
-          class="bg-[#DA291C] hover:bg-[#B51E13] active:scale-[0.98] text-white font-bold text-xs sm:text-sm px-3.5 sm:px-4 py-2.5 rounded-xl shadow-md transition flex items-center gap-1.5">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-          </svg>
-          <span>Submit</span>
-        </button>
+      <!-- Top Progress Bar -->
+      <div class="w-full h-1 bg-slate-900">
+        <div id="topProgressBar" class="h-full bg-[#DA291C] transition-all duration-300" style="width: 20%;"></div>
+      </div>
+
+      <!-- 5-Step Navigation Pills -->
+      <div class="bg-white text-slate-700 border-b border-slate-200 overflow-x-auto no-scrollbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2 min-w-max" id="stepperNav"></div>
       </div>
     </div>
 
-    <!-- TOP PROGRESS BAR -->
-    <div class="w-full h-1 bg-[#14284B]">
-      <div id="topProgressBar" class="h-full bg-[#DA291C] transition-all duration-300" style="width: 20%;"></div>
-    </div>
-  </header>
+    <!-- Main Form + Live Summary Sidebar -->
+    <form id="vdcForm" onsubmit="event.preventDefault(); submitQuestionnaire();" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1 items-start">
+      <div class="lg:col-span-8 space-y-6">
 
-  <!-- HORIZONTAL 5-STEPPER NAVIGATION -->
-  <nav class="bg-white border-b border-slate-200 sticky top-[65px] sm:top-[73px] z-30 shadow-xs">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 overflow-x-auto no-scrollbar">
-      <div id="stepNavContainer" class="flex items-center gap-2 min-w-max"></div>
-    </div>
-  </nav>
+        <!-- Validation Alert Banner -->
+        <div id="validationAlert" class="no-print hidden bg-red-50 border-l-4 border-[#DA291C] text-red-900 p-4 rounded-xl text-sm font-medium shadow-sm"></div>
 
-  <!-- MAIN CONTENT GRID -->
-  <main class="max-w-7xl w-full mx-auto px-3.5 sm:px-6 pt-5 sm:pt-7 flex-1">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-      <!-- LEFT FORM COLUMN (8 cols) -->
-      <div class="lg:col-span-8 space-y-5">
-
-        <!-- MANDATORY VALIDATION BANNER -->
-        <div id="step1ValidationBanner" class="hidden bg-red-50 border-l-4 border-[#DA291C] text-red-900 p-4 rounded-xl shadow-xs">
-          <div class="flex items-start gap-3">
-            <svg class="w-5 h-5 text-[#DA291C] shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
+        <!-- ==================== STEP 1: CLIENT & PROJECT INFO ==================== -->
+        <div data-step-panel="1" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-[#0b162c] text-white px-6 py-4 flex items-center justify-between">
             <div>
-              <h4 class="font-bold text-sm text-[#DA291C]">Client & Project Information Required</h4>
-              <p id="step1ValidationMsg" class="text-xs sm:text-sm text-slate-700 mt-0.5">
-                Please complete all mandatory fields marked with (<span class="text-[#DA291C] font-bold">*</span>) before proceeding to the technical sizing sections.
-              </p>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-red-400">MANDATORY SECTION</div>
+              <h2 class="text-lg sm:text-xl font-extrabold">1. Client &amp; Project Identification</h2>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-slate-800 text-xs font-semibold text-slate-200 border border-slate-700">Required *</span>
+          </div>
+
+          <div class="p-6 space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Organization / Company Name <span class="text-[#DA291C]">*</span></label>
+                <input type="text" id="orgName" oninput="clearFieldError(this); saveDraft()" placeholder="e.g., National Bank / Ministry of..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#DA291C]" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Contact Person Full Name <span class="text-[#DA291C]">*</span></label>
+                <input type="text" id="contactName" oninput="clearFieldError(this); saveDraft()" placeholder="e.g.,  Mohamed Elhoussini" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#DA291C]" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Corporate Email Address <span class="text-[#DA291C]">*</span></label>
+                <input type="email" id="contactEmail" oninput="clearFieldError(this); saveDraft()" placeholder="mohamed.elhoussini@organization.com" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#DA291C]" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Mobile / Direct Phone <span class="text-[#DA291C]">*</span></label>
+                <input type="tel" id="contactPhone" oninput="clearFieldError(this); saveDraft()" placeholder="+20 10X XXX XXXX" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#DA291C]" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Project / Workload Name <span class="text-[#DA291C]">*</span></label>
+                <input type="text" id="projectName" oninput="clearFieldError(this); saveDraft()" placeholder="e.g., Core ERP & Digital Portal Cloud Hosting" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#DA291C]" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Target Go-Live Timeline</label>
+                <select id="goLive" onchange="saveDraft()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-[#DA291C]">
+                  <option value="">Select Timeline...</option>
+                  <option value="Immediate (Within 1 Month)">Immediate (Within 1 Month)</option>
+                  <option value="1 - 3 Months">1 - 3 Months</option>
+                  <option value="3 - 6 Months">3 - 6 Months</option>
+                  <option value="6+ Months / Budgetary">6+ Months / Budgetary</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Solution &amp; Business Overview <span class="text-[#DA291C]">*</span></label>
+              <textarea id="projectOverview" rows="3" oninput="clearFieldError(this); saveDraft()" placeholder="Briefly describe your business workloads, expected user concurrency, tiers (Web, App, DB), or compliance requirements..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#DA291C]"></textarea>
+            </div>
+
+            <div class="pt-2 flex justify-end">
+              <button type="button" onclick="nextStep(1)" class="px-6 py-3 bg-[#DA291C] hover:bg-[#B51E13] text-white font-bold text-sm rounded-xl shadow transition">
+                Next: Compute &amp; Storage &rarr;
+              </button>
             </div>
           </div>
         </div>
 
-        <!-- ==================== STEP 1: OVERVIEW & CLIENT INFO ==================== -->
-        <section id="step-1" class="step-panel space-y-5">
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div class="bg-[#14284B] px-5 py-4 text-white flex items-center justify-between">
+        <!-- ==================== STEP 2: COMPUTE & STORAGE (IN TB) ==================== -->
+        <div data-step-panel="2" class="hidden space-y-6">
+          <!-- 2.1 Virtual Machines Matrix -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-[#0b162c] text-white px-6 py-4 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-red-300">Mandatory Section</span>
-                <h2 class="text-base sm:text-lg font-bold">1. Client & Project Identification</h2>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-red-400">INFRASTRUCTURE SIZING (MINIMUM 1 VM REQUIRED)</div>
+                <h2 class="text-lg sm:text-xl font-extrabold">2. Virtual Machines &amp; Storage Requirements</h2>
               </div>
-              <span class="text-xs bg-white/15 px-2.5 py-1 rounded-lg font-semibold">Required *</span>
-            </div>
-            <div class="p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                  Organization / Company Name <span class="text-[#DA291C]">*</span>
-                </label>
-                <input type="text" id="clientOrg" oninput="clearFieldError(this); saveDraft()" placeholder="e.g., National Bank / Ministry of..."
-                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-slate-900 focus:outline-none focus:border-[#14284B]" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                  Contact Person Full Name <span class="text-[#DA291C]">*</span>
-                </label>
-                <input type="text" id="clientName" oninput="clearFieldError(this); saveDraft()" placeholder="e.g., Mohamed Elhoussini"
-                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-slate-900 focus:outline-none focus:border-[#14284B]" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                  Corporate Email Address <span class="text-[#DA291C]">*</span>
-                </label>
-                <input type="email" id="clientEmail" oninput="clearFieldError(this); saveDraft()" placeholder="mohamed.elhoussini@organization.com"
-                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-slate-900 focus:outline-none focus:border-[#14284B]" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                  Mobile / Direct Phone <span class="text-[#DA291C]">*</span>
-                </label>
-                <input type="tel" id="clientPhone" oninput="clearFieldError(this); saveDraft()" placeholder="+20 10X XXX XXXX"
-                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-slate-900 focus:outline-none focus:border-[#14284B]" />
-              </div>
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                  Project / Workload Name <span class="text-[#DA291C]">*</span>
-                </label>
-                <input type="text" id="projectName" oninput="clearFieldError(this); saveDraft()" placeholder="e.g., Core ERP & Digital Portal Cloud Hosting"
-                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-slate-900 focus:outline-none focus:border-[#14284B]" />
-              </div>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div class="bg-[#14284B] px-5 py-4 text-white">
-              <h2 class="text-base sm:text-lg font-bold">2. High-Level Solution Overview & Diagram</h2>
-            </div>
-            <div class="p-4 sm:p-6 space-y-5">
-              <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                  Solution & Business Overview <span class="text-[#DA291C]">*</span>
-                </label>
-                <p class="text-xs text-slate-500 mb-2">
-                  Provide a high-level description of your business workloads, expected user concurrency, and target go-live timeline.
-                </p>
-                <textarea id="solutionOverview" rows="4" oninput="clearFieldError(this); saveDraft()"
-                  placeholder="Describe the intended applications, tiers (Web, App, DB), compliance requirements, and DR expectations..."
-                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-slate-900 focus:outline-none focus:border-[#14284B]"></textarea>
-              </div>
-
-              <div class="border-t border-slate-100 pt-4">
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                  High-Level Architecture Diagram (Optional Attachment)
-                </label>
-                <p class="text-xs text-slate-500 mb-2.5">
-                  Upload a diagram clarifying required zones, tiers (Web, Application, Database), and DR failover mechanism (PDF, PNG, JPG, Visio/Draw.io).
-                </p>
-                <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-[#DA291C] rounded-xl p-5 cursor-pointer bg-slate-50 hover:bg-red-50/30 transition">
-                  <svg class="w-8 h-8 text-[#14284B] mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                  </svg>
-                  <span id="diagramFileName" class="text-xs sm:text-sm font-semibold text-[#14284B] text-center">
-                    Tap to select diagram file or attach separately via email
-                  </span>
-                  <span class="text-[11px] text-slate-400 mt-1">PNG, JPG, PDF, VSDX (Max 15MB)</span>
-                  <input type="file" id="diagramInput" class="hidden" accept=".png,.jpg,.jpeg,.pdf,.vsdx,.drawio" onchange="handleDiagramSelect(this)" />
-                </label>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ==================== STEP 2: COMPUTE & STORAGE ==================== -->
-        <section id="step-2" class="step-panel hidden space-y-5">
-
-          <!-- 2.1 VIRTUAL MACHINES -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div class="bg-[#14284B] px-5 py-4 text-white flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 class="text-base sm:text-lg font-bold">1. Virtual Machines Sizing</h2>
-                <p class="text-xs text-slate-300">Specify VMs across Production, Pre-Prod, Dev/QC, and Test environments.</p>
-              </div>
-              <button type="button" onclick="addVmRow()"
-                class="bg-[#DA291C] hover:bg-[#B51E13] text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs transition flex items-center gap-1.5">
-                <span>+ Add VM Row</span>
+              <button type="button" onclick="addVmRow()" class="px-3.5 py-2 bg-[#DA291C] hover:bg-[#B51E13] text-white text-xs font-bold rounded-xl transition">
+                + Add VM Row
               </button>
             </div>
 
-            <div class="p-4 sm:p-5">
-              <!-- DESKTOP TABLE -->
+            <div class="p-4 sm:p-6 space-y-5">
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-600">
+                Please specify at least <strong>1 Virtual Machine</strong> with complete sizing details (<strong>Environment, VM Role, QTY &ge; 1, vCPU &ge; 1, RAM &ge; 1 GB, and Storage &gt; 0 TB</strong>) before proceeding.
+              </div>
+
+              <!-- Desktop Table -->
               <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                   <thead>
                     <tr class="border-b-2 border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600 bg-slate-50">
-                      <th class="py-2.5 px-2.5">Environment</th>
-                      <th class="py-2.5 px-2.5">VM Role / Name</th>
-                      <th class="py-2.5 px-2 w-16">QTY</th>
-                      <th class="py-2.5 px-2 w-20">vCPU</th>
-                      <th class="py-2.5 px-2 w-24">RAM (GB)</th>
-                      <th class="py-2.5 px-2 w-28">Storage (GB)</th>
-                      <th class="py-2.5 px-2.5">Operating System</th>
-                      <th class="py-2.5 px-2 w-24">Location</th>
-                      <th class="py-2.5 px-2 w-10"></th>
+                      <th class="py-2.5 px-2">Environment</th>
+                      <th class="py-2.5 px-2">VM Role / Name *</th>
+                      <th class="py-2.5 px-1.5 w-16 text-center">QTY *</th>
+                      <th class="py-2.5 px-1.5 w-20 text-center">vCPU *</th>
+                      <th class="py-2.5 px-1.5 w-24 text-center">RAM (GB) *</th>
+                      <th class="py-2.5 px-1.5 w-24 text-center">Storage (TB) *</th>
+                      <th class="py-2.5 px-2">Operating System</th>
+                      <th class="py-2.5 px-1.5 w-24">Site</th>
+                      <th class="py-2.5 px-1 w-8"></th>
                     </tr>
                   </thead>
                   <tbody id="vmDesktopTbody" class="divide-y divide-slate-100 text-sm"></tbody>
                 </table>
               </div>
 
-              <!-- MOBILE CARDS -->
+              <!-- Mobile Cards -->
               <div id="vmMobileCards" class="md:hidden space-y-3.5"></div>
 
-              <!-- SUBSCRIPTION POLICY NOTE -->
-              <div class="mt-5 bg-slate-50 border border-slate-200 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div class="border-l-4 border-[#14284B] pl-3">
-                  <div class="font-bold text-[#14284B]">Operating Systems Subscription</div>
-                  <p class="text-slate-600 mt-0.5">eFinance provides subscriptions for <strong>RHEL</strong> & <strong>Ubuntu</strong> only. Other OS licenses (e.g., Windows Server) are customer-provided (<strong>BYOL</strong>).</p>
+              <!-- Subscription Policy Note -->
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div class="border-l-4 border-[#0b162c] pl-3">
+                  <div class="font-bold text-[#0b162c]">Operating Systems Subscription</div>
+                  <p class="text-slate-600 mt-0.5">eFinance provides subscriptions for <strong>RHEL</strong> &amp; <strong>Ubuntu</strong> only. Windows Server &amp; other OS licenses are customer-provided (<strong>BYOL</strong>).</p>
                 </div>
                 <div class="border-l-4 border-[#DA291C] pl-3">
-                  <div class="font-bold text-[#14284B]">Databases Subscription</div>
-                  <p class="text-slate-600 mt-0.5">eFinance provides subscriptions for <strong>PostgreSQL (EDB)</strong> & <strong>MongoDB</strong> only. Other DBs (Oracle, MS SQL) are <strong>BYOL</strong>.</p>
+                  <div class="font-bold text-[#0b162c]">Databases Subscription</div>
+                  <p class="text-slate-600 mt-0.5">eFinance provides subscriptions for <strong>PostgreSQL (EDB)</strong> &amp; <strong>MongoDB</strong> only. Oracle, MS SQL &amp; others are <strong>BYOL</strong>.</p>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- 2.2 OBJECT STORAGE -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <!-- 2.2 Object Storage (S3 in TB) -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
             <div class="p-4 sm:p-5 flex items-center justify-between gap-4 border-b border-slate-100">
               <div>
-                <h3 class="text-sm sm:text-base font-bold text-[#14284B]">2. Object Storage Services (Optional)</h3>
-                <p class="text-xs text-slate-500">S3-compatible object storage inside eFinance Cloud.</p>
+                <h3 class="text-sm sm:text-base font-bold text-[#0b162c]">Object Storage (S3 Compatible) — Optional</h3>
+                <p class="text-xs text-slate-500">Dedicated S3 object storage inside eFinance Cloud (in TB)</p>
               </div>
               <label class="inline-flex items-center gap-2.5 cursor-pointer shrink-0">
                 <span id="objStorageLabel" class="text-xs font-extrabold uppercase text-slate-500">NO</span>
@@ -268,31 +554,33 @@
                 </div>
               </label>
             </div>
-            <div id="objStorageBody" class="hidden p-4 sm:p-5 bg-slate-50/70 space-y-4">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div id="objStorageBody" class="hidden p-4 sm:p-5 bg-slate-50/70">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Required Capacity (GB)</label>
-                  <input type="number" id="objStorageSize" min="0" value="0" oninput="recalculateTotals(); saveDraft()"
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-slate-900" />
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Object Storage Capacity (TB)</label>
+                  <input type="number" step="0.1" min="0" id="s3Capacity" value="0" oninput="recalculateTotals(); saveDraft()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm" />
                 </div>
                 <div>
-                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Access Method</label>
-                  <select id="objStorageAccess" onchange="saveDraft()"
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-slate-900">
-                    <option value="Default Internal Access (HTTP - Isolated Network)">Default Internal Access (HTTP - Isolated Network)</option>
-                    <option value="Internal Access over HTTPS (SSL/TLS Offloading - Extra Cost)">Internal Access over HTTPS (SSL/TLS Offloading - Extra Cost)</option>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Access Method</label>
+                  <select id="s3Access" onchange="saveDraft()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm">
+                    <option value="Default Internal Access (HTTP)">Default Internal Access (HTTP)</option>
+                    <option value="Internal Access over HTTPS (SSL/TLS Offloading)">Internal Access over HTTPS (SSL/TLS Offloading)</option>
                   </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">S3 Notes</label>
+                  <input type="text" id="s3Notes" oninput="saveDraft()" placeholder="e.g., Media & documents" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm" />
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- 2.3 CONTAINERIZATION (OPENSHIFT) -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <!-- 2.3 Red Hat OpenShift Container Platform (in TB) -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
             <div class="p-4 sm:p-5 flex items-center justify-between gap-4 border-b border-slate-100">
               <div>
-                <h3 class="text-sm sm:text-base font-bold text-[#14284B]">3. Containerization — Red Hat OpenShift (Optional)</h3>
-                <p class="text-xs text-slate-500">Enterprise Kubernetes platform for microservices & DevOps workloads.</p>
+                <h3 class="text-sm sm:text-base font-bold text-[#0b162c]">Red Hat OpenShift Container Platform — Optional</h3>
+                <p class="text-xs text-slate-500">Enterprise Kubernetes cluster sizing across Prod, Test &amp; Dev (Storage in TB)</p>
               </div>
               <label class="inline-flex items-center gap-2.5 cursor-pointer shrink-0">
                 <span id="openshiftLabel" class="text-xs font-extrabold uppercase text-slate-500">NO</span>
@@ -304,7 +592,7 @@
             </div>
             <div id="openshiftBody" class="hidden p-4 sm:p-5 bg-slate-50/70 space-y-4">
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2.5">
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2">
                   <div class="text-xs font-extrabold uppercase text-[#DA291C]">Production Cluster</div>
                   <div class="grid grid-cols-3 gap-2">
                     <div>
@@ -316,13 +604,13 @@
                       <input type="number" id="ocpProdRam" min="0" value="0" oninput="recalculateTotals(); saveDraft()" class="w-full rounded-lg border border-slate-300 px-2 py-1.5" />
                     </div>
                     <div>
-                      <label class="block text-[10px] font-bold text-slate-500">Disk (GB)</label>
-                      <input type="number" id="ocpProdDisk" min="0" value="0" oninput="recalculateTotals(); saveDraft()" class="w-full rounded-lg border border-slate-300 px-2 py-1.5" />
+                      <label class="block text-[10px] font-bold text-slate-500">Disk (TB)</label>
+                      <input type="number" id="ocpProdDisk" min="0" step="0.1" value="0" oninput="recalculateTotals(); saveDraft()" class="w-full rounded-lg border border-slate-300 px-2 py-1.5" />
                     </div>
                   </div>
                 </div>
-                <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2.5">
-                  <div class="text-xs font-extrabold uppercase text-[#14284B]">Test Cluster</div>
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2">
+                  <div class="text-xs font-extrabold uppercase text-[#0b162c]">Test Cluster</div>
                   <div class="grid grid-cols-3 gap-2">
                     <div>
                       <label class="block text-[10px] font-bold text-slate-500">vCPU</label>
@@ -333,12 +621,12 @@
                       <input type="number" id="ocpTestRam" min="0" value="0" oninput="recalculateTotals(); saveDraft()" class="w-full rounded-lg border border-slate-300 px-2 py-1.5" />
                     </div>
                     <div>
-                      <label class="block text-[10px] font-bold text-slate-500">Disk (GB)</label>
-                      <input type="number" id="ocpTestDisk" min="0" value="0" oninput="recalculateTotals(); saveDraft()" class="w-full rounded-lg border border-slate-300 px-2 py-1.5" />
+                      <label class="block text-[10px] font-bold text-slate-500">Disk (TB)</label>
+                      <input type="number" id="ocpTestDisk" min="0" step="0.1" value="0" oninput="recalculateTotals(); saveDraft()" class="w-full rounded-lg border border-slate-300 px-2 py-1.5" />
                     </div>
                   </div>
                 </div>
-                <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2.5">
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2">
                   <div class="text-xs font-extrabold uppercase text-slate-600">Dev Cluster</div>
                   <div class="grid grid-cols-3 gap-2">
                     <div>
@@ -350,111 +638,80 @@
                       <input type="number" id="ocpDevRam" min="0" value="0" oninput="recalculateTotals(); saveDraft()" class="w-full rounded-lg border border-slate-300 px-2 py-1.5" />
                     </div>
                     <div>
-                      <label class="block text-[10px] font-bold text-slate-500">Disk (GB)</label>
-                      <input type="number" id="ocpDevDisk" min="0" value="0" oninput="recalculateTotals(); saveDraft()" class="w-full rounded-lg border border-slate-300 px-2 py-1.5" />
+                      <label class="block text-[10px] font-bold text-slate-500">Disk (TB)</label>
+                      <input type="number" id="ocpDevDisk" min="0" step="0.1" value="0" oninput="recalculateTotals(); saveDraft()" class="w-full rounded-lg border border-slate-300 px-2 py-1.5" />
                     </div>
                   </div>
                 </div>
               </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Platform Management Responsibility</label>
-                  <select id="ocpMgmt" onchange="saveDraft()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5">
-                    <option value="eFinance Cloud Managed">eFinance Cloud Managed</option>
-                    <option value="Customer Team Managed">Customer Team Managed</option>
-                    <option value="Shared Responsibility">Shared Responsibility</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Application Deployment & CI/CD</label>
-                  <select id="ocpCicd" onchange="saveDraft()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5">
-                    <option value="Managed by Customer DevOps Team">Managed by Customer DevOps Team</option>
-                    <option value="Using CI/CD Pipelines (Jenkins / GitLab CI / ArgoCD)">Using CI/CD Pipelines (Jenkins / GitLab CI / ArgoCD)</option>
-                    <option value="Require Support from eFinance Cloud Team">Require Support from eFinance Cloud Team</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Container Security Solution</label>
-                  <select id="ocpSec" onchange="saveDraft()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5">
-                    <option value="No, not required">No, not required</option>
-                    <option value="No, but planning to integrate">No, but planning to integrate</option>
-                    <option value="Yes (Prisma Cloud / ACS / Aqua)">Yes (Prisma Cloud / ACS / Aqua)</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Software-Defined Storage (SDS) Needs</label>
-                  <input type="text" id="ocpSds" oninput="saveDraft()" placeholder="e.g., Dynamic volume provisioning, 2TB..."
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5" />
-                </div>
-              </div>
             </div>
           </div>
 
-          <!-- 2.4 BACKUP SERVICES -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div class="bg-[#14284B] px-5 py-3.5 text-white">
-              <h3 class="text-sm sm:text-base font-bold">4. Backup Services Policy & Growth</h3>
-            </div>
-            <div class="p-4 sm:p-5 space-y-4">
-              <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
-                  <thead class="bg-slate-100 text-slate-700 font-bold uppercase">
-                    <tr>
-                      <th class="py-2 px-3">Data Type</th>
-                      <th class="py-2 px-3">Default Backup Type</th>
-                      <th class="py-2 px-3">Frequency</th>
-                      <th class="py-2 px-3">Retention</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-slate-200">
-                    <tr><td class="py-2 px-3 font-semibold">Virtual Machines</td><td class="py-2 px-3">Full</td><td class="py-2 px-3">Weekly</td><td class="py-2 px-3">30 Days</td></tr>
-                    <tr><td class="py-2 px-3 font-semibold">Databases</td><td class="py-2 px-3">Full</td><td class="py-2 px-3">Daily</td><td class="py-2 px-3">30 Days</td></tr>
-                    <tr><td class="py-2 px-3 font-semibold">File-Based Data</td><td class="py-2 px-3">Incremental</td><td class="py-2 px-3">Daily</td><td class="py-2 px-3">30 Days</td></tr>
-                  </tbody>
-                </table>
+          <!-- 2.4 Backup & Disaster Recovery (in TB) -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-4 sm:p-5 flex items-center justify-between gap-4 border-b border-slate-100">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-[#0b162c]">Managed Backup &amp; Disaster Recovery — Optional</h3>
+                <p class="text-xs text-slate-500">Automated daily/weekly snapshots and off-site DR replication (in TB)</p>
               </div>
-
+              <label class="inline-flex items-center gap-2.5 cursor-pointer shrink-0">
+                <span id="backupLabel" class="text-xs font-extrabold uppercase text-slate-500">NO</span>
+                <input type="checkbox" id="toggleBackup" class="sr-only" onchange="toggleSection('backupBody', this, 'backupLabel'); saveDraft();">
+                <div class="toggle-track w-12 h-7 bg-slate-200 rounded-full p-1 flex items-center">
+                  <div class="toggle-thumb w-5 h-5 bg-white rounded-full shadow-sm"></div>
+                </div>
+              </label>
+            </div>
+            <div id="backupBody" class="hidden p-4 sm:p-5 bg-slate-50/70">
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Initial Backup Data (GB)</label>
-                  <input type="number" id="backupInitialGb" min="0" value="0" oninput="saveDraft()"
-                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5" />
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Initial Backup Capacity (TB)</label>
+                  <input type="number" step="0.1" min="0" id="backupCapacity" value="0" oninput="saveDraft()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
                 </div>
                 <div>
-                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Expected Annual Growth</label>
-                  <input type="text" id="backupGrowth" oninput="saveDraft()" placeholder="e.g., 20% per year / 500 GB"
-                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5" />
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Retention Policy</label>
+                  <select id="backupRetention" onchange="saveDraft()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+                    <option value="Default Policy (30 Days Retention)">Default Policy (30 Days Retention)</option>
+                    <option value="Daily (7 Days) + Weekly (4 Weeks)">Daily (7 Days) + Weekly (4 Weeks)</option>
+                    <option value="Daily (30 Days) + Monthly (12 Months)">Daily (30 Days) + Monthly (12 Months)</option>
+                    <option value="Custom Compliance Retention">Custom Compliance Retention</option>
+                  </select>
                 </div>
                 <div>
-                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Custom Policy / Retention</label>
-                  <input type="text" id="backupCustomPolicy" oninput="saveDraft()" value="Standard Default Policy (30 Days)"
-                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5" />
+                  <label class="block text-xs font-bold text-slate-600 mb-1">DR Replication RPO/RTO</label>
+                  <input type="text" id="drRpo" oninput="saveDraft()" placeholder="e.g., RPO 15m / RTO 2h" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
                 </div>
               </div>
             </div>
           </div>
-        </section>
+
+          <div class="flex items-center justify-between pt-2">
+            <button type="button" onclick="goToStep(1)" class="px-5 py-3 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-sm rounded-xl transition">
+              &larr; Previous
+            </button>
+            <button type="button" onclick="nextStep(2)" class="px-6 py-3 bg-[#DA291C] hover:bg-[#B51E13] text-white font-bold text-sm rounded-xl shadow transition">
+              Next: Network &amp; Security &rarr;
+            </button>
+          </div>
+        </div>
 
         <!-- ==================== STEP 3: NETWORK & SECURITY ==================== -->
-        <section id="step-3" class="step-panel hidden space-y-5">
-
-          <!-- 3.1 CONNECTIVITY (3 INDEPENDENT YES/NO OPTIONS) -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div class="bg-[#14284B] px-5 py-4 text-white">
-              <h2 class="text-base sm:text-lg font-bold">1. Network Connectivity (Optional Modules)</h2>
-              <p class="text-xs text-slate-300">Toggle each connectivity service independently based on your architecture requirements.</p>
+        <div data-step-panel="3" class="hidden space-y-6">
+          <!-- 3.1 Connectivity (3 Independent Yes/No Switches) -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-[#0b162c] text-white px-6 py-4">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-red-400">CONNECTIVITY MODULES</div>
+              <h2 class="text-lg sm:text-xl font-extrabold">3. Network Connectivity (Optional Switches)</h2>
             </div>
 
             <div class="p-4 sm:p-6 space-y-4">
-
-              <!-- 1A: REMOTE LOCATIONS / WAN -->
+              <!-- 1A: Remote Locations (WAN Aggregation) -->
               <div class="border border-slate-200 rounded-2xl overflow-hidden">
                 <div class="p-4 bg-slate-50 flex items-center justify-between gap-4">
                   <div>
-                    <div class="text-xs font-extrabold uppercase tracking-wider text-[#DA291C]">1A • Branch / Site Connectivity</div>
-                    <div class="text-sm font-bold text-[#14284B] mt-0.5">Remote Locations (WAN Aggregation)</div>
-                    <p class="text-xs text-slate-500 mt-0.5">Is a private connection required between your remote branches and eFinance?</p>
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#DA291C]">1A &bull; Branch / Site Connectivity</div>
+                    <h3 class="font-bold text-slate-900 text-sm">Remote Locations (WAN Aggregation)</h3>
+                    <p class="text-xs text-slate-500">Private MPLS / Leased Line connectivity between remote branches and eFinance DC</p>
                   </div>
                   <label class="inline-flex items-center gap-2.5 cursor-pointer shrink-0">
                     <span id="wanLabel" class="text-xs font-extrabold uppercase text-slate-500">NO</span>
@@ -464,27 +721,25 @@
                     </div>
                   </label>
                 </div>
-                <div id="wanBody" class="hidden p-4 bg-white border-t border-slate-200 space-y-3">
+                <div id="wanBody" class="hidden p-4 bg-white border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                      Required Bandwidth from eFinance Side (Mbps)
-                    </label>
-                    <input type="number" id="wanBandwidth" min="0" value="0" oninput="recalculateTotals(); saveDraft()"
-                      class="w-full sm:w-1/2 rounded-xl border border-slate-300 px-3.5 py-2.5" />
+                    <label class="block text-xs font-bold text-slate-600 mb-1">WAN Bandwidth at eFinance Side (Mbps)</label>
+                    <input type="number" min="0" id="wanBandwidth" value="0" oninput="recalculateTotals(); saveDraft()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
                   </div>
-                  <p class="text-[11px] text-slate-500">
-                    * Note: Contracting with the telecom service provider at the customer branch side is the customer's responsibility.
-                  </p>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Number of Connected Branches</label>
+                    <input type="number" min="0" id="wanBranches" value="0" oninput="saveDraft()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                  </div>
                 </div>
               </div>
 
-              <!-- 1B: INTERNET CONNECTIVITY -->
+              <!-- 1B: Internet Connectivity -->
               <div class="border border-slate-200 rounded-2xl overflow-hidden">
                 <div class="p-4 bg-slate-50 flex items-center justify-between gap-4">
                   <div>
-                    <div class="text-xs font-extrabold uppercase tracking-wider text-[#DA291C]">1B • Public Internet Breakout</div>
-                    <div class="text-sm font-bold text-[#14284B] mt-0.5">Internet Connectivity & Public IPs</div>
-                    <p class="text-xs text-slate-500 mt-0.5">Do your hosted workloads require dedicated Internet bandwidth or public Real IPs?</p>
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#DA291C]">1B &bull; Public Internet Breakout</div>
+                    <h3 class="font-bold text-slate-900 text-sm">Dedicated Internet Connectivity &amp; Public Real IPs</h3>
+                    <p class="text-xs text-slate-500">Symmetric enterprise internet bandwidth and public IP addresses</p>
                   </div>
                   <label class="inline-flex items-center gap-2.5 cursor-pointer shrink-0">
                     <span id="internetLabel" class="text-xs font-extrabold uppercase text-slate-500">NO</span>
@@ -494,33 +749,25 @@
                     </div>
                   </label>
                 </div>
-                <div id="internetBody" class="hidden p-4 bg-white border-t border-slate-200">
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                        Internet Bandwidth (Mbps)
-                      </label>
-                      <input type="number" id="internetBandwidth" min="0" value="0" oninput="recalculateTotals(); saveDraft()"
-                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5" />
-                    </div>
-                    <div>
-                      <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                        Number of Real IPs
-                      </label>
-                      <input type="number" id="realIpsCount" min="0" value="0" oninput="recalculateTotals(); saveDraft()"
-                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5" />
-                    </div>
+                <div id="internetBody" class="hidden p-4 bg-white border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Internet Bandwidth (Mbps)</label>
+                    <input type="number" min="0" id="internetBandwidth" value="0" oninput="recalculateTotals(); saveDraft()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Number of Real IPs</label>
+                    <input type="number" min="0" id="realIpsCount" value="0" oninput="recalculateTotals(); saveDraft()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
                   </div>
                 </div>
               </div>
 
-              <!-- 1C: REMOTE ACCESS VPN -->
+              <!-- 1C: Remote Access VPN -->
               <div class="border border-slate-200 rounded-2xl overflow-hidden">
                 <div class="p-4 bg-slate-50 flex items-center justify-between gap-4">
                   <div>
-                    <div class="text-xs font-extrabold uppercase tracking-wider text-[#DA291C]">1C • Secure Administrative Access</div>
-                    <div class="text-sm font-bold text-[#14284B] mt-0.5">Remote Access VPN</div>
-                    <p class="text-xs text-slate-500 mt-0.5">Do your administrators or remote users require SSL/IPSec Remote Access VPN?</p>
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#DA291C]">1C &bull; Secure Remote Access</div>
+                    <h3 class="font-bold text-slate-900 text-sm">Remote Access VPN</h3>
+                    <p class="text-xs text-slate-500">SSL/IPSec Remote Access VPN for administrators and remote users</p>
                   </div>
                   <label class="inline-flex items-center gap-2.5 cursor-pointer shrink-0">
                     <span id="vpnLabel" class="text-xs font-extrabold uppercase text-slate-500">NO</span>
@@ -532,312 +779,304 @@
                 </div>
                 <div id="vpnBody" class="hidden p-4 bg-white border-t border-slate-200">
                   <div class="w-full sm:w-1/2">
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                      Remote Access VPN (QTY / Concurrent Users)
-                    </label>
-                    <input type="number" id="vpnQty" min="0" value="0" oninput="recalculateTotals(); saveDraft()"
-                      class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5" />
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Remote Access VPN (QTY / Users)</label>
+                    <input type="number" min="0" id="vpnQty" value="0" oninput="recalculateTotals(); saveDraft()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
                   </div>
                 </div>
               </div>
-
             </div>
           </div>
 
-          <!-- 3.2 NETWORK SECURITY APPLIANCES (DEPENDENT DROPDOWNS) -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div class="bg-[#14284B] px-5 py-4 text-white flex flex-wrap items-center justify-between gap-2">
+          <!-- 3.2 Network Security Appliances (Dependent Dropdowns) -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-[#0b162c] text-white px-6 py-4 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 class="text-base sm:text-lg font-bold">2. Network Security Appliances (NGFW & WAF)</h2>
-                <p class="text-xs text-slate-300">Select security layer & vendor to populate certified editions and throughput.</p>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-red-400">CYBERSECURITY APPLIANCES</div>
+                <h2 class="text-lg sm:text-xl font-extrabold">Network Security Appliances (NGFW &amp; WAF)</h2>
               </div>
-              <button type="button" onclick="addSecurityRow()"
-                class="bg-[#DA291C] hover:bg-[#B51E13] text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs transition">
+              <button type="button" onclick="addSecurityRow()" class="px-3.5 py-2 bg-[#DA291C] hover:bg-[#B51E13] text-white text-xs font-bold rounded-xl transition">
                 + Add Security Layer
               </button>
             </div>
-            <div class="p-4 sm:p-5 space-y-4">
-              <div id="securityRowsContainer" class="space-y-3"></div>
-            </div>
+            <div class="p-4 sm:p-6 space-y-3" id="securityRowsContainer"></div>
           </div>
 
-        </section>
+          <div class="flex items-center justify-between pt-2">
+            <button type="button" onclick="goToStep(2)" class="px-5 py-3 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-sm rounded-xl transition">
+              &larr; Previous
+            </button>
+            <button type="button" onclick="nextStep(3)" class="px-6 py-3 bg-[#DA291C] hover:bg-[#B51E13] text-white font-bold text-sm rounded-xl shadow transition">
+              Next: Managed Services &rarr;
+            </button>
+          </div>
+        </div>
 
         <!-- ==================== STEP 4: MANAGED SERVICES ==================== -->
-        <section id="step-4" class="step-panel hidden space-y-5">
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div class="bg-[#14284B] px-5 py-4 text-white">
-              <h2 class="text-base sm:text-lg font-bold">Managed Services Scope Selection</h2>
-              <p class="text-xs text-slate-300">Select the 24/7 operational and SLA-backed managed services required from eFinance Cloud.</p>
-            </div>
-            <div class="p-4 sm:p-6 space-y-5">
+        <div data-step-panel="4" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-[#0b162c] text-white px-6 py-4">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-red-400">24/7 OPERATIONS</div>
+            <h2 class="text-lg sm:text-xl font-extrabold">4. Managed Services Scope Selection</h2>
+          </div>
 
-              <!-- MS 1: INFRASTRUCTURE & OS -->
-              <label class="block border-2 border-slate-200 hover:border-[#14284B] rounded-2xl p-4 sm:p-5 cursor-pointer transition bg-white">
-                <div class="flex items-start gap-3.5">
-                  <input type="checkbox" id="msInfra" checked onchange="saveDraft()" class="mt-1 w-5 h-5 accent-[#DA291C] rounded cursor-pointer shrink-0" />
-                  <div class="space-y-2">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <span class="text-base font-extrabold text-[#14284B]">1. Infrastructure & Operating Systems Managed Services</span>
-                      <span class="text-[11px] font-bold bg-red-50 text-[#DA291C] px-2.5 py-0.5 rounded-full">24/7 Operations</span>
-                    </div>
-                    <ul class="text-xs text-slate-600 space-y-1 list-disc pl-4">
-                      <li><strong>VM Provisioning & OS Support:</strong> Creation, IP assignment, Linux/Windows initial configuration, and RBAC hardening.</li>
-                      <li><strong>Monitoring & Performance:</strong> Real-time health, CPU/RAM/Disk threshold alerting, and periodic capacity planning.</li>
-                      <li><strong>Incident Response:</strong> 24/7 infrastructure troubleshooting, root cause analysis (RCA), and OS recovery assistance.</li>
-                    </ul>
-                  </div>
+          <div class="p-6 space-y-5">
+            <!-- MS 1 -->
+            <label class="block border-2 border-slate-200 hover:border-[#0b162c] rounded-2xl p-4 cursor-pointer transition">
+              <div class="flex items-start gap-3">
+                <input type="checkbox" id="msInfra" onchange="saveDraft()" class="mt-1 w-5 h-5 accent-[#DA291C] rounded shrink-0" />
+                <div>
+                  <div class="font-extrabold text-slate-900 text-sm sm:text-base">1. Infrastructure &amp; Operating Systems Managed Services</div>
+                  <p class="text-xs text-slate-600 mt-1">24/7 VM provisioning, OS support, RBAC hardening, threshold alerting, capacity planning, and root cause analysis (RCA).</p>
+                </div>
+              </div>
+            </label>
+
+            <!-- MS 2 -->
+            <label class="block border-2 border-slate-200 hover:border-[#0b162c] rounded-2xl p-4 cursor-pointer transition">
+              <div class="flex items-start gap-3">
+                <input type="checkbox" id="msNetwork" onchange="saveDraft()" class="mt-1 w-5 h-5 accent-[#DA291C] rounded shrink-0" />
+                <div>
+                  <div class="font-extrabold text-slate-900 text-sm sm:text-base">2. Network &amp; Security Managed Services (SOC &amp; NOC)</div>
+                  <p class="text-xs text-slate-600 mt-1">NGFW/WAF policy administration, L4/L7 load balancer management, VPN lifecycle, security patching, and 24/7 incident handling.</p>
+                </div>
+              </div>
+            </label>
+
+            <!-- MS 3: Database -->
+            <div class="border-2 border-slate-200 rounded-2xl p-4 space-y-3">
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input type="checkbox" id="msDatabase" onchange="toggleDbTierBox(this); saveDraft()" class="mt-1 w-5 h-5 accent-[#DA291C] rounded shrink-0" />
+                <div>
+                  <div class="font-extrabold text-slate-900 text-sm sm:text-base">3. Database Managed Services (DBA &amp; HA)</div>
+                  <p class="text-xs text-slate-600 mt-1">HA cluster deployment, automated replication/failover, Commvault backups, patching, and performance tuning.</p>
                 </div>
               </label>
 
-              <!-- MS 2: NETWORK & SECURITY -->
-              <label class="block border-2 border-slate-200 hover:border-[#14284B] rounded-2xl p-4 sm:p-5 cursor-pointer transition bg-white">
-                <div class="flex items-start gap-3.5">
-                  <input type="checkbox" id="msNetwork" checked onchange="saveDraft()" class="mt-1 w-5 h-5 accent-[#DA291C] rounded cursor-pointer shrink-0" />
-                  <div class="space-y-2">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <span class="text-base font-extrabold text-[#14284B]">2. Network & Security Managed Services</span>
-                      <span class="text-[11px] font-bold bg-red-50 text-[#DA291C] px-2.5 py-0.5 rounded-full">SOC & NOC</span>
-                    </div>
-                    <ul class="text-xs text-slate-600 space-y-1 list-disc pl-4">
-                      <li><strong>Professional Services:</strong> Initial NGFW/WAF policy setup, L4/L7 load balancer deployment, VPN setup, and network ACL segmentation.</li>
-                      <li><strong>Ongoing Daily Operations:</strong> 24/7 security event monitoring, firewall/NAT rule optimization, VPN user lifecycle, config backups, and vendor security patching.</li>
-                      <li><strong>Incident Handling:</strong> 24/7 critical security incident response, post-incident RCA reporting, and customer-approved change execution.</li>
-                    </ul>
-                  </div>
-                </div>
-              </label>
-
-              <!-- MS 3: DATABASE -->
-              <div class="border-2 border-slate-200 rounded-2xl p-4 sm:p-5 bg-white space-y-4">
-                <label class="flex items-start gap-3.5 cursor-pointer">
-                  <input type="checkbox" id="msDatabase" checked onchange="toggleDbTierBox(this); saveDraft()" class="mt-1 w-5 h-5 accent-[#DA291C] rounded cursor-pointer shrink-0" />
-                  <div class="space-y-1.5">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <span class="text-base font-extrabold text-[#14284B]">3. Database Managed Services</span>
-                      <span class="text-[11px] font-bold bg-red-50 text-[#DA291C] px-2.5 py-0.5 rounded-full">DBA & HA</span>
-                    </div>
-                    <p class="text-xs text-slate-600">
-                      HA cluster deployment, automated replication/failover, Commvault-integrated backups, RBAC provisioning, patching, and performance tuning.
-                    </p>
+              <div id="dbSupportTierBox" class="hidden pl-0 sm:pl-8 grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                <label class="border-2 border-slate-200 rounded-xl p-3 cursor-pointer flex items-start gap-2.5 has-[:checked]:border-[#DA291C] has-[:checked]:bg-red-50/30">
+                  <input type="radio" name="dbSupportTier" value="With Vendor Support (24/7 Vendor Escalation + Guaranteed SLA + Formal RCA)" checked onchange="saveDraft()" class="mt-1 accent-[#DA291C]" />
+                  <div>
+                    <div class="text-xs font-extrabold text-slate-900">With Vendor Support</div>
+                    <p class="text-[11px] text-slate-600">24/7 vendor escalation, guaranteed SLA response, and detailed RCA.</p>
                   </div>
                 </label>
-
-                <div id="dbSupportTierBox" class="pl-0 sm:pl-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <label class="border-2 border-slate-200 rounded-xl p-3.5 cursor-pointer flex items-start gap-3 has-[:checked]:border-[#DA291C] has-[:checked]:bg-red-50/30">
-                    <input type="radio" name="dbSupportTier" value="With Vendor Support (24/7 Vendor Escalation + Guaranteed SLA + Formal RCA)" checked onchange="saveDraft()" class="mt-1 accent-[#DA291C]" />
-                    <div>
-                      <div class="text-xs font-extrabold text-[#14284B]">With Vendor Support</div>
-                      <p class="text-[11px] text-slate-600 mt-0.5">24/7 support with official vendor escalation, guaranteed SLA response times, and detailed RCA.</p>
-                    </div>
-                  </label>
-                  <label class="border-2 border-slate-200 rounded-xl p-3.5 cursor-pointer flex items-start gap-3 has-[:checked]:border-[#DA291C] has-[:checked]:bg-red-50/30">
-                    <input type="radio" name="dbSupportTier" value="Without Vendor Support (24/7 Internal/Community Support + Best-Effort RCA)" onchange="saveDraft()" class="mt-1 accent-[#DA291C]" />
-                    <div>
-                      <div class="text-xs font-extrabold text-[#14284B]">Without Vendor Support</div>
-                      <p class="text-[11px] text-slate-600 mt-0.5">24/7 eFinance internal/community support with guaranteed response SLA and best-effort RCA.</p>
-                    </div>
-                  </label>
-                </div>
+                <label class="border-2 border-slate-200 rounded-xl p-3 cursor-pointer flex items-start gap-2.5 has-[:checked]:border-[#DA291C] has-[:checked]:bg-red-50/30">
+                  <input type="radio" name="dbSupportTier" value="Without Vendor Support (24/7 Internal/Community Support + Best-Effort RCA)" onchange="saveDraft()" class="mt-1 accent-[#DA291C]" />
+                  <div>
+                    <div class="text-xs font-extrabold text-slate-900">Without Vendor Support</div>
+                    <p class="text-[11px] text-slate-600">24/7 eFinance internal/community support with best-effort RCA.</p>
+                  </div>
+                </label>
               </div>
+            </div>
 
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Additional Technical Notes</label>
+              <textarea id="finalNotes" rows="3" oninput="saveDraft()" placeholder="Any specific licensing (Windows, SQL, RHEL, Oracle) or compliance constraints..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#DA291C]"></textarea>
+            </div>
+
+            <div class="pt-4 flex items-center justify-between border-t border-slate-100">
+              <button type="button" onclick="goToStep(3)" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm rounded-xl transition">
+                &larr; Previous
+              </button>
+              <button type="button" onclick="nextStep(4)" class="px-6 py-3 bg-[#DA291C] hover:bg-[#B51E13] text-white font-bold text-sm rounded-xl shadow transition">
+                Next: Review &amp; Submit &rarr;
+              </button>
             </div>
           </div>
-        </section>
+        </div>
 
-        <!-- ==================== STEP 5: REVIEW & SUBMIT ==================== -->
-        <section id="step-5" class="step-panel hidden space-y-5">
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div class="bg-[#0B192C] px-5 py-4 text-white flex items-center justify-between gap-3 border-b-4 border-[#DA291C]">
-              <div>
-                <span class="text-[10px] font-extrabold uppercase tracking-wider bg-[#DA291C] px-2 py-0.5 rounded">eFinance Cloud</span>
-                <h2 class="text-base sm:text-lg font-bold mt-1">Executive Sizing Review & Submission</h2>
+        <!-- ==================== STEP 5: REVIEW, A4 PDF & SUBMIT ==================== -->
+        <div data-step-panel="5" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-[#0b162c] text-white px-6 py-4 flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-red-400">FINAL REVIEW &amp; DISPATCH</div>
+              <h2 class="text-lg sm:text-xl font-extrabold">5. Executive Sizing Review &amp; Submission</h2>
+            </div>
+            <span class="text-xs font-semibold text-slate-300 hidden sm:inline">cloud-tech-sales@efinance.com.eg</span>
+          </div>
+
+          <div class="p-6 space-y-5">
+            <!-- Client Summary Card -->
+            <div id="reviewClientCard" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs sm:text-sm"></div>
+
+            <!-- Structured Specification Preview -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Structured Technical Specification</span>
+                <button type="button" onclick="copyReportText()" class="text-xs font-bold text-[#DA291C] hover:underline">
+                  Copy Full Text
+                </button>
               </div>
-              <span class="text-xs font-semibold text-slate-300 hidden sm:inline">Ready to Dispatch</span>
+              <pre id="reviewTextPreview" class="bg-[#0b162c] text-slate-100 text-xs leading-relaxed p-4 rounded-xl overflow-x-auto max-h-80 font-mono whitespace-pre-wrap"></pre>
             </div>
 
-            <div class="p-4 sm:p-6 space-y-5">
-              <!-- CLIENT SUMMARY CARD -->
-              <div id="reviewClientCard" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs sm:text-sm"></div>
-
-              <!-- GENERATED TEXT PREVIEW -->
-              <div>
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Structured Technical Specification</span>
-                  <button type="button" onclick="copyReportText()"
-                    class="text-xs font-bold text-[#DA291C] hover:underline flex items-center gap-1">
-                    <span>Copy Full Text</span>
-                  </button>
-                </div>
-                <pre id="reviewTextPreview"
-                  class="bg-[#0B192C] text-slate-100 text-xs leading-relaxed p-4 rounded-xl overflow-x-auto max-h-80 font-mono whitespace-pre-wrap"></pre>
-              </div>
-
-              <!-- ACTION BUTTONS -->
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-                <button type="button" id="primarySubmitBtn" onclick="submitQuestionnaire()"
-                  class="sm:col-span-2 bg-[#DA291C] hover:bg-[#B51E13] active:scale-[0.99] text-white font-extrabold text-sm py-3.5 px-5 rounded-xl shadow-md transition flex items-center justify-center gap-2">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                  </svg>
-                  <span>Submit & Email to eFinance</span>
+            <!-- Action Buttons -->
+            <div class="pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100">
+              <button type="button" onclick="goToStep(4)" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm rounded-xl transition">
+                &larr; Previous
+              </button>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button type="button" onclick="openPdfPreview()" class="px-4 py-3 bg-[#0b162c] hover:bg-slate-800 text-white font-bold text-xs sm:text-sm rounded-xl shadow transition">
+                  Preview &amp; Download Official A4 PDF
                 </button>
-
-                <button type="button" onclick="downloadTxtReport()"
-                  class="bg-[#14284B] hover:bg-[#0B192C] text-white font-bold text-sm py-3.5 px-4 rounded-xl transition flex items-center justify-center gap-2">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                  </svg>
-                  <span>Download .TXT</span>
+                <button type="button" onclick="downloadTxtReport()" class="px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold text-xs sm:text-sm rounded-xl transition">
+                  Download .TXT
+                </button>
+                <button type="submit" id="primarySubmitBtn" class="px-6 py-3 bg-[#DA291C] hover:bg-[#B51E13] text-white font-extrabold text-xs sm:text-sm rounded-xl shadow-lg shadow-red-600/30 transition">
+                  Submit &amp; Email to eFinance &rarr;
                 </button>
               </div>
             </div>
           </div>
-        </section>
-
-        <!-- BOTTOM STEP NAVIGATION -->
-        <div class="flex items-center justify-between pt-2">
-          <button type="button" id="prevStepBtn" onclick="prevStep()"
-            class="px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm transition disabled:opacity-40">
-            ← Previous
-          </button>
-          <button type="button" id="nextStepBtn" onclick="nextStep()"
-            class="px-6 py-3 rounded-xl bg-[#14284B] hover:bg-[#0B192C] text-white font-bold text-sm shadow-sm transition">
-            Next Step →
-          </button>
         </div>
 
       </div>
 
-      <!-- RIGHT DESKTOP STICKY SUMMARY SIDEBAR (4 cols) -->
-      <aside class="hidden lg:block lg:col-span-4 sticky top-36 space-y-4">
-        <div class="bg-[#0B192C] text-white rounded-2xl shadow-lg overflow-hidden border-t-4 border-[#DA291C]">
-          <div class="p-5 border-b border-white/10">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-red-400">Live Sizing Snapshot</span>
-            <h3 class="text-lg font-extrabold mt-0.5">Total Cloud Footprint</h3>
+      <!-- Desktop Live Resource Summary Sidebar -->
+      <aside class="no-print hidden lg:block lg:col-span-4">
+        <div class="bg-[#0b162c] text-white rounded-2xl p-6 sticky top-32 shadow-xl border border-slate-800 space-y-5">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-red-400">LIVE RESOURCE SUMMARY</div>
+            <h3 class="text-lg font-extrabold mt-0.5">Total Requested Capacity</h3>
           </div>
-          <div class="p-5 grid grid-cols-2 gap-3">
-            <div class="bg-white/5 rounded-xl p-3.5 border border-white/10">
-              <div class="text-[11px] text-slate-400 font-semibold uppercase">Total VMs</div>
-              <div id="deskTotalVms" class="text-2xl font-extrabold text-white mt-0.5">0</div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+              <div class="text-[11px] text-slate-400 uppercase font-bold">Total VMs</div>
+              <div id="sideTotalVms" class="text-2xl font-extrabold text-white mt-0.5">0</div>
             </div>
-            <div class="bg-white/5 rounded-xl p-3.5 border border-white/10">
-              <div class="text-[11px] text-slate-400 font-semibold uppercase">Total vCPUs</div>
-              <div id="deskTotalCpu" class="text-2xl font-extrabold text-white mt-0.5">0</div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+              <div class="text-[11px] text-slate-400 uppercase font-bold">Total vCPUs</div>
+              <div id="sideTotalCpu" class="text-2xl font-extrabold text-white mt-0.5">0</div>
             </div>
-            <div class="bg-white/5 rounded-xl p-3.5 border border-white/10">
-              <div class="text-[11px] text-slate-400 font-semibold uppercase">Total RAM</div>
-              <div id="deskTotalRam" class="text-2xl font-extrabold text-white mt-0.5">0 GB</div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+              <div class="text-[11px] text-slate-400 uppercase font-bold">Total RAM (GB)</div>
+              <div id="sideTotalRam" class="text-2xl font-extrabold text-white mt-0.5">0 GB</div>
             </div>
-            <div class="bg-white/5 rounded-xl p-3.5 border border-white/10">
-              <div class="text-[11px] text-slate-400 font-semibold uppercase">Total Storage</div>
-              <div id="deskTotalStorage" class="text-2xl font-extrabold text-[#DA291C] mt-0.5">0 GB</div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+              <div class="text-[11px] text-slate-400 uppercase font-bold">Storage (TB)</div>
+              <div id="sideTotalDisk" class="text-2xl font-extrabold text-red-400 mt-0.5">0 TB</div>
             </div>
           </div>
-          <div id="deskExtraBadges" class="px-5 pb-5 space-y-2 text-xs text-slate-300"></div>
+
+          <div id="sideExtraBadges" class="space-y-1.5 text-xs text-slate-300 border-t border-slate-800 pt-3"></div>
+
+          <div class="pt-1">
+            <button type="button" onclick="openPdfPreview()" class="w-full py-3 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs uppercase tracking-wider rounded-xl border border-slate-700 transition">
+              View Structured A4 PDF
+            </button>
+          </div>
         </div>
       </aside>
+    </form>
 
-    </div>
-  </main>
-
-  <!-- MOBILE STICKY BOTTOM SUMMARY BAR -->
-  <div class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0B192C] text-white border-t-2 border-[#DA291C] px-3 py-2.5 shadow-2xl">
-    <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
-      <div class="grid grid-cols-4 gap-2 flex-1 text-center">
+    <!-- Mobile Sticky Bottom Bar -->
+    <div class="no-print lg:hidden fixed bottom-0 inset-x-0 bg-[#0b162c] text-white border-t border-slate-800 px-4 py-2.5 flex items-center justify-between z-30">
+      <div class="flex items-center gap-4 text-center">
         <div>
-          <div class="text-[9px] uppercase text-slate-400 font-bold">VMs</div>
-          <div id="mobTotalVms" class="text-xs sm:text-sm font-extrabold">0</div>
+          <div class="text-[9px] text-slate-400 font-bold uppercase">VMs</div>
+          <div id="mobTotalVms" class="text-sm font-extrabold">0</div>
         </div>
         <div>
-          <div class="text-[9px] uppercase text-slate-400 font-bold">vCPU</div>
-          <div id="mobTotalCpu" class="text-xs sm:text-sm font-extrabold">0</div>
+          <div class="text-[9px] text-slate-400 font-bold uppercase">vCPU</div>
+          <div id="mobTotalCpu" class="text-sm font-extrabold">0</div>
         </div>
         <div>
-          <div class="text-[9px] uppercase text-slate-400 font-bold">RAM</div>
-          <div id="mobTotalRam" class="text-xs sm:text-sm font-extrabold">0G</div>
+          <div class="text-[9px] text-slate-400 font-bold uppercase">RAM (GB)</div>
+          <div id="mobTotalRam" class="text-sm font-extrabold">0</div>
         </div>
         <div>
-          <div class="text-[9px] uppercase text-slate-400 font-bold">Disk</div>
-          <div id="mobTotalStorage" class="text-xs sm:text-sm font-extrabold text-[#DA291C]">0G</div>
+          <div class="text-[9px] text-slate-400 font-bold uppercase">Storage (TB)</div>
+          <div id="mobTotalDisk" class="text-sm font-extrabold text-red-400">0 TB</div>
         </div>
       </div>
-      <button type="button" onclick="openMobileDrawer()"
-        class="bg-[#DA291C] text-white text-xs font-bold px-3 py-2 rounded-xl shrink-0">
-        Breakdown
+      <button type="button" onclick="openPdfPreview()" class="px-4 py-2 bg-[#DA291C] text-white font-bold text-xs rounded-xl">
+        PDF View
       </button>
     </div>
-  </div>
+  </section>
 
-  <!-- MOBILE BREAKDOWN DRAWER -->
-  <div id="mobileDrawer" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end">
-    <div class="bg-[#0B192C] text-white w-full rounded-t-3xl p-5 border-t-4 border-[#DA291C] space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="font-extrabold text-base">Live Sizing Breakdown</h3>
-        <button type="button" onclick="closeMobileDrawer()" class="text-slate-300 text-sm font-bold px-3 py-1 bg-white/10 rounded-lg">Close</button>
+  <!-- ========================================================= -->
+  <!-- 3. DOCUMENT GUIDE MODAL                                   -->
+  <!-- ========================================================= -->
+  <div id="guideModal" class="no-print hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white text-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-900">VDC Questionnaire Guide</h3>
+        <button type="button" onclick="toggleGuideModal(false)" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
       </div>
-      <div id="mobileDrawerContent" class="text-xs text-slate-200 space-y-2"></div>
-    </div>
-  </div>
-
-  <!-- RESET CONFIRMATION MODAL (Replaces confirm()) -->
-  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl border-t-4 border-[#DA291C]">
-      <div class="p-6 text-center space-y-3">
-        <h3 class="text-lg font-extrabold text-[#14284B]">Reset Questionnaire?</h3>
-        <p class="text-xs sm:text-sm text-slate-600">
-          This will clear all entered client info and reset all VM, network, and security sizing values back to zero.
-        </p>
-        <div class="pt-3 flex gap-2.5">
-          <button type="button" onclick="closeResetModal()"
-            class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-3 px-4 rounded-xl">
-            Cancel
-          </button>
-          <button type="button" onclick="confirmResetForm()"
-            class="flex-1 bg-[#DA291C] hover:bg-[#B51E13] text-white font-bold text-xs py-3 px-4 rounded-xl">
-            Yes, Reset
-          </button>
-        </div>
+      <ul class="space-y-2.5 text-sm text-slate-600 list-disc pl-5">
+        <li><strong>Step 1:</strong> Enter your organization, contact details, project name, and business overview (all mandatory).</li>
+        <li><strong>Step 2:</strong> Add at least <strong>1 Virtual Machine</strong> specifying Environment, Role, Quantity, vCPU, <strong>RAM (GB)</strong>, and <strong>Storage (TB)</strong>.</li>
+        <li><strong>Steps 3–5:</strong> Enable Connectivity, Security Appliances, or Managed Services only if required. Unselected sections are automatically excluded from your final A4 PDF.</li>
+        <li><strong>Submission:</strong> Generate your structured A4 PDF and dispatch it directly to <strong>cloud-tech-sales@efinance.com.eg</strong>.</li>
+      </ul>
+      <div class="pt-2 flex justify-end">
+        <button type="button" onclick="toggleGuideModal(false)" class="px-5 py-2 bg-[#0b162c] text-white text-xs font-bold rounded-xl">Got It</button>
       </div>
     </div>
   </div>
 
-  <!-- SUBMISSION SUCCESS MODAL -->
-  <div id="successModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border-t-4 border-[#DA291C]">
-      <div class="p-6 text-center space-y-3">
-        <div class="w-14 h-14 rounded-full bg-red-50 text-[#DA291C] mx-auto flex items-center justify-center">
-          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-          </svg>
-        </div>
-        <h3 class="text-xl font-extrabold text-[#14284B]">Questionnaire Dispatched</h3>
-        <p id="successModalMsg" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
-        <div class="pt-3 flex flex-col sm:flex-row gap-2.5">
-          <button type="button" onclick="openFallbackMailto()"
-            class="flex-1 bg-[#14284B] text-white font-bold text-xs py-3 px-4 rounded-xl">
-            Open Email App Backup
-          </button>
-          <button type="button" onclick="closeSuccessModal()"
-            class="flex-1 bg-[#DA291C] text-white font-bold text-xs py-3 px-4 rounded-xl">
-            Done
-          </button>
-        </div>
+  <!-- ========================================================= -->
+  <!-- 4. RESET CONFIRMATION MODAL                               -->
+  <!-- ========================================================= -->
+  <div id="resetModal" class="no-print hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center space-y-3 shadow-2xl border-t-4 border-[#DA291C]">
+      <h3 class="text-lg font-extrabold text-[#0b162c]">Reset Questionnaire?</h3>
+      <p class="text-xs sm:text-sm text-slate-600">This will clear all entered client information and reset all sizing counters back to zero.</p>
+      <div class="pt-3 flex gap-2.5">
+        <button type="button" onclick="closeResetModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-3 rounded-xl">Cancel</button>
+        <button type="button" onclick="confirmResetForm()" class="flex-1 bg-[#DA291C] hover:bg-[#B51E13] text-white font-bold text-xs py-3 rounded-xl">Yes, Reset</button>
       </div>
     </div>
   </div>
 
-  <!-- HIDDEN CLIPBOARD BUFFER -->
+  <!-- ========================================================= -->
+  <!-- 5. SUBMISSION SUCCESS MODAL                               -->
+  <!-- ========================================================= -->
+  <div id="successModal" class="no-print hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 text-center space-y-3 shadow-2xl border-t-4 border-[#DA291C]">
+      <div class="w-14 h-14 rounded-full bg-red-50 text-[#DA291C] mx-auto flex items-center justify-center font-extrabold text-2xl">&#10003;</div>
+      <h3 class="text-xl font-extrabold text-[#0b162c]">Questionnaire Dispatched</h3>
+      <p id="successModalMsg" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+      <div class="pt-3 flex flex-col sm:flex-row gap-2.5">
+        <button type="button" onclick="openFallbackMailto()" class="flex-1 bg-[#0b162c] text-white font-bold text-xs py-3 px-4 rounded-xl">Open Email App Backup</button>
+        <button type="button" onclick="closeSuccessModal()" class="flex-1 bg-[#DA291C] text-white font-bold text-xs py-3 px-4 rounded-xl">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 6. OFFICIAL A4 PDF PREVIEW & PRINT MODAL                  -->
+  <!-- ========================================================= -->
+  <div id="pdfModalContainer" class="hidden fixed inset-0 bg-slate-950/85 z-50 overflow-y-auto p-3 sm:p-8">
+    <div class="max-w-4xl mx-auto mb-4 flex flex-wrap items-center justify-between gap-3 bg-[#0b162c] text-white px-5 py-3 rounded-2xl border border-slate-700 no-print">
+      <div class="text-sm font-bold">Official A4 PDF Specification Preview</div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="window.print()" class="px-4 py-2 bg-[#DA291C] hover:bg-[#B51E13] text-white text-xs font-bold rounded-xl transition">
+          Print / Save as PDF
+        </button>
+        <button type="button" onclick="closePdfPreview()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl border border-slate-700 transition">
+          Close &times;
+        </button>
+      </div>
+    </div>
+
+    <!-- A4 Sheet Content -->
+    <div id="a4PdfContent" class="a4-sheet"></div>
+  </div>
+
+  <!-- Hidden Copy Buffer -->
   <textarea id="copyBuffer" class="fixed -left-[9999px] top-0 opacity-0"></textarea>
 
   <script>
     // =========================================================================
-    // EFINANCE CLOUD CONFIGURATION
+    // EFINANCE CLOUD CONFIGURATION & CATALOGS
     // =========================================================================
     const TARGET_EMAIL = "cloud-tech-sales@efinance.com.eg";
 
-    const STEPS = [
-      { id: 1, title: "1. Overview & Client Info" },
+    const STEP_DEFS = [
+      { id: 1, title: "1. Client & Project Info" },
       { id: 2, title: "2. Compute & Storage" },
       { id: 3, title: "3. Network & Security" },
       { id: 4, title: "4. Managed Services" },
@@ -852,7 +1091,6 @@
       "Oracle Linux / Other (BYOL)"
     ];
 
-    // Dependent Security Appliances Catalog
     const SECURITY_CATALOG = {
       "Palo Alto": [
         { edition: "PA-100", throughput: "1.5 Gbps", mgmt: "Managed by eFinance", features: "NGFW (FW + UTM License)" },
@@ -884,9 +1122,8 @@
     };
 
     let currentStep = 1;
-    let diagramFileName = "Not attached (to be shared separately if applicable)";
 
-    // ZERO-INITIALIZED DEFAULT VM ROWS
+    // Zero-initialized VM rows (Storage in TB)
     let vmRows = [
       { env: "Production", role: "", qty: 0, cpu: 0, ram: 0, disk: 0, os: "RHEL (eFinance Sub)", loc: "HQ" },
       { env: "Pre-Prod", role: "", qty: 0, cpu: 0, ram: 0, disk: 0, os: "RHEL (eFinance Sub)", loc: "HQ" },
@@ -894,7 +1131,7 @@
       { env: "Test", role: "", qty: 0, cpu: 0, ram: 0, disk: 0, os: "Ubuntu (eFinance Sub)", loc: "HQ" }
     ];
 
-    // ZERO-INITIALIZED DEFAULT SECURITY ROWS
+    // Zero-initialized Security rows
     let securityRows = [
       { layer: "Front End Firewall", vendor: "Palo Alto", editionIndex: 0, qty: 0 },
       { layer: "Back End Firewall", vendor: "Fortinet", editionIndex: 0, qty: 0 },
@@ -902,13 +1139,31 @@
     ];
 
     // =========================================================================
-    // TOAST NOTIFICATION HELPER
+    // WELCOME / QUESTIONNAIRE SWITCHING
     // =========================================================================
+    function enterQuestionnaire() {
+      document.getElementById('welcomeScreen').classList.add('hidden');
+      document.getElementById('formApp').classList.remove('hidden');
+      document.getElementById('formApp').classList.add('flex');
+      goToStep(1, true);
+    }
+
+    function backToWelcome() {
+      document.getElementById('formApp').classList.add('hidden');
+      document.getElementById('formApp').classList.remove('flex');
+      document.getElementById('welcomeScreen').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleGuideModal(show) {
+      document.getElementById('guideModal').classList.toggle('hidden', !show);
+    }
+
     function showToast(message, isError = false) {
       const container = document.getElementById("toastContainer");
       const toast = document.createElement("div");
       toast.className = `pointer-events-auto flex items-center gap-2.5 ${
-        isError ? "bg-[#B51E13] border-white" : "bg-[#0B192C] border-[#DA291C]"
+        isError ? "bg-[#B51E13] border-white" : "bg-[#0b162c] border-[#DA291C]"
       } text-white text-xs font-bold px-4 py-3 rounded-xl shadow-xl border-l-4 transition-all duration-300 opacity-0 translate-y-2`;
       toast.textContent = message;
       container.appendChild(toast);
@@ -919,120 +1174,13 @@
       }, 3000);
     }
 
-    // =========================================================================
-    // STEP 1 MANDATORY VALIDATION (INCLUDING PROJECT NAME)
-    // =========================================================================
-    function validateStep1(showErrors = true) {
-      const orgEl = document.getElementById("clientOrg");
-      const nameEl = document.getElementById("clientName");
-      const emailEl = document.getElementById("clientEmail");
-      const phoneEl = document.getElementById("clientPhone");
-      const projectEl = document.getElementById("projectName");
-      const overviewEl = document.getElementById("solutionOverview");
-
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      let isValid = true;
-      let missing = [];
-
-      const checks = [
-        { el: orgEl, ok: orgEl.value.trim().length > 0, label: "Organization Name" },
-        { el: nameEl, ok: nameEl.value.trim().length > 0, label: "Contact Person Name" },
-        { el: emailEl, ok: emailRegex.test(emailEl.value.trim()), label: "Valid Corporate Email" },
-        { el: phoneEl, ok: phoneEl.value.trim().length >= 6, label: "Mobile / Phone Number" },
-        { el: projectEl, ok: projectEl.value.trim().length > 0, label: "Project / Workload Name" },
-        { el: overviewEl, ok: overviewEl.value.trim().length > 0, label: "Solution & Business Overview" }
-      ];
-
-      checks.forEach(item => {
-        if (!item.ok) {
-          isValid = false;
-          missing.push(item.label);
-          if (showErrors) item.el.classList.add("field-error");
-        } else {
-          item.el.classList.remove("field-error");
-        }
-      });
-
-      const banner = document.getElementById("step1ValidationBanner");
-      const msgEl = document.getElementById("step1ValidationMsg");
-
-      if (!isValid && showErrors) {
-        msgEl.innerHTML = `Please complete the following required fields before proceeding: <strong>${missing.join(", ")}</strong>.`;
-        banner.classList.remove("hidden");
-        banner.scrollIntoView({ behavior: "smooth", block: "center" });
-      } else {
-        banner.classList.add("hidden");
-      }
-
-      return isValid;
-    }
-
-    function clearFieldError(el) {
-      el.classList.remove("field-error");
-      if (validateStep1(false)) {
-        document.getElementById("step1ValidationBanner").classList.add("hidden");
-      }
+    function formatTb(num) {
+      const val = Number(num) || 0;
+      return Number.isInteger(val) ? String(val) : String(Math.round(val * 100) / 100);
     }
 
     // =========================================================================
-    // NAVIGATION & STEPPER
-    // =========================================================================
-    function renderStepper() {
-      const container = document.getElementById("stepNavContainer");
-      container.innerHTML = STEPS.map(s => {
-        const active = s.id === currentStep;
-        const completed = s.id < currentStep;
-        return `
-          <button type="button" onclick="attemptJumpToStep(${s.id})"
-            class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${
-              active
-                ? "bg-[#DA291C] text-white shadow-sm"
-                : completed
-                  ? "bg-[#14284B] text-white"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-            }">
-            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-extrabold ${
-              active ? "bg-[#0B192C] text-white" : completed ? "bg-[#DA291C] text-white" : "bg-white text-slate-700"
-            }">${s.id}</span>
-            <span>${s.title}</span>
-          </button>
-        `;
-      }).join("");
-    }
-
-    function attemptJumpToStep(targetStep) {
-      if (targetStep > 1 && !validateStep1(true)) {
-        goToStep(1, false);
-        return;
-      }
-      goToStep(targetStep, true);
-    }
-
-    function goToStep(stepNumber, scrollTop = true) {
-      currentStep = stepNumber;
-      document.querySelectorAll(".step-panel").forEach(p => p.classList.add("hidden"));
-      document.getElementById(`step-${stepNumber}`).classList.remove("hidden");
-
-      document.getElementById("topProgressBar").style.width = `${(stepNumber / STEPS.length) * 100}%`;
-      document.getElementById("prevStepBtn").disabled = stepNumber === 1;
-      document.getElementById("nextStepBtn").classList.toggle("hidden", stepNumber === STEPS.length);
-
-      if (stepNumber === 5) renderReviewStep();
-      renderStepper();
-      if (scrollTop) window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function nextStep() {
-      if (currentStep === 1 && !validateStep1(true)) return;
-      if (currentStep < STEPS.length) goToStep(currentStep + 1);
-    }
-
-    function prevStep() {
-      if (currentStep > 1) goToStep(currentStep - 1);
-    }
-
-    // =========================================================================
-    // TOGGLES & CONDITIONAL SECTIONS
+    // TOGGLE SWITCHES
     // =========================================================================
     function toggleSection(bodyId, checkbox, labelId) {
       const body = document.getElementById(bodyId);
@@ -1063,29 +1211,156 @@
       document.getElementById("dbSupportTierBox").classList.toggle("hidden", !checkbox.checked);
     }
 
-    function handleDiagramSelect(input) {
-      if (input.files && input.files[0]) {
-        diagramFileName = input.files[0].name;
-        document.getElementById("diagramFileName").textContent = `Selected: ${diagramFileName}`;
+    // =========================================================================
+    // STEPPER & VALIDATIONS
+    // =========================================================================
+    function renderStepper() {
+      const nav = document.getElementById("stepperNav");
+      nav.innerHTML = STEP_DEFS.map(s => {
+        const active = s.id === currentStep;
+        const done = s.id < currentStep;
+        return `
+          <button type="button" onclick="attemptJumpToStep(${s.id})"
+            class="flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+              active ? "bg-[#DA291C] text-white" : done ? "bg-[#0b162c] text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+            }">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-extrabold ${
+              active ? "bg-white text-[#DA291C]" : done ? "bg-[#DA291C] text-white" : "bg-slate-300 text-slate-700"
+            }">${s.id}</span>
+            <span>${s.title}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function showAlert(msg) {
+      const box = document.getElementById("validationAlert");
+      box.innerHTML = msg;
+      box.classList.remove("hidden");
+      box.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function hideAlert() {
+      document.getElementById("validationAlert").classList.add("hidden");
+    }
+
+    function clearFieldError(el) {
+      el.classList.remove("field-error");
+      if (validateStep1(false)) hideAlert();
+    }
+
+    function validateStep1(showErrors = true) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const fields = [
+        { el: document.getElementById("orgName"), ok: document.getElementById("orgName").value.trim().length > 0, label: "Organization / Company Name" },
+        { el: document.getElementById("contactName"), ok: document.getElementById("contactName").value.trim().length > 0, label: "Contact Person Full Name" },
+        { el: document.getElementById("contactEmail"), ok: emailRegex.test(document.getElementById("contactEmail").value.trim()), label: "Valid Corporate Email" },
+        { el: document.getElementById("contactPhone"), ok: document.getElementById("contactPhone").value.trim().length >= 6, label: "Mobile / Direct Phone" },
+        { el: document.getElementById("projectName"), ok: document.getElementById("projectName").value.trim().length > 0, label: "Project / Workload Name" },
+        { el: document.getElementById("projectOverview"), ok: document.getElementById("projectOverview").value.trim().length > 0, label: "Solution & Business Overview" }
+      ];
+
+      let missing = [];
+      fields.forEach(f => {
+        if (!f.ok) {
+          missing.push(f.label);
+          if (showErrors) f.el.classList.add("field-error");
+        } else {
+          f.el.classList.remove("field-error");
+        }
+      });
+
+      if (missing.length > 0) {
+        if (showErrors) {
+          showAlert(`<strong>Required Fields Missing:</strong> Please complete: <strong>${missing.join(", ")}</strong> before proceeding.`);
+        }
+        return false;
       }
+      return true;
+    }
+
+    function validateStep2(showErrors = true) {
+      let validVms = 0;
+      let incompleteRows = [];
+
+      vmRows.forEach((r, idx) => {
+        const role = (r.role || "").trim();
+        const qty = Number(r.qty) || 0;
+        const cpu = Number(r.cpu) || 0;
+        const ram = Number(r.ram) || 0;
+        const disk = Number(r.disk) || 0;
+
+        const hasPartial = role !== "" || qty > 0 || cpu > 0 || ram > 0 || disk > 0;
+        if (hasPartial) {
+          if (!role || qty < 1 || cpu < 1 || ram < 1 || disk <= 0) {
+            incompleteRows.push(`VM Row #${idx + 1} (requires Role, QTY &ge; 1, vCPU &ge; 1, RAM &ge; 1 GB, Storage &gt; 0 TB)`);
+          } else {
+            validVms += qty;
+          }
+        }
+      });
+
+      if (incompleteRows.length > 0) {
+        if (showErrors) showAlert(`<strong>Incomplete VM Row:</strong><br>${incompleteRows.join("<br>")}`);
+        return false;
+      }
+
+      if (validVms < 1) {
+        if (showErrors) {
+          showAlert(`<strong>Minimum Requirement:</strong> Please specify at least <strong>1 Virtual Machine</strong> with complete vCPU, RAM (GB), and Storage (TB) before proceeding.`);
+        }
+        return false;
+      }
+
+      return true;
+    }
+
+    function attemptJumpToStep(target) {
+      if (target > 1 && !validateStep1(true)) {
+        goToStep(1, false);
+        return;
+      }
+      if (target > 2 && !validateStep2(true)) {
+        goToStep(2, false);
+        return;
+      }
+      goToStep(target, true);
+    }
+
+    function nextStep(curr) {
+      if (curr === 1 && !validateStep1(true)) return;
+      if (curr === 2 && !validateStep2(true)) return;
+      goToStep(curr + 1, true);
+    }
+
+    function goToStep(target, scrollTop = true) {
+      currentStep = target;
+      hideAlert();
+      document.querySelectorAll("[data-step-panel]").forEach(p => p.classList.add("hidden"));
+      document.querySelector(`[data-step-panel="${target}"]`).classList.remove("hidden");
+      document.getElementById("topProgressBar").style.width = `${(target / STEP_DEFS.length) * 100}%`;
+
+      if (target === 5) renderReviewStep();
+      renderStepper();
+      if (scrollTop) window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     // =========================================================================
-    // VIRTUAL MACHINES MATRIX (DESKTOP TABLE + MOBILE CARDS)
+    // VIRTUAL MACHINES MATRIX (DESKTOP + MOBILE)
     // =========================================================================
     function renderVmRows() {
       const tbody = document.getElementById("vmDesktopTbody");
-      const mobContainer = document.getElementById("vmMobileCards");
+      const mob = document.getElementById("vmMobileCards");
 
       tbody.innerHTML = vmRows.map((row, idx) => `
         <tr class="hover:bg-slate-50">
           <td class="py-2 px-2">
-            <select onchange="updateVm(${idx}, 'env', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-semibold">
+            <select onchange="updateVm(${idx}, 'env', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-semibold bg-white">
               ${["Production", "Pre-Prod", "Dev/QC", "Test", "DR"].map(e => `<option value="${e}" ${row.env === e ? "selected" : ""}>${e}</option>`).join("")}
             </select>
           </td>
           <td class="py-2 px-2">
-            <input type="text" value="${escapeHtml(row.role)}" placeholder="e.g., Web / App / DB Server" oninput="updateVm(${idx}, 'role', this.value)"
+            <input type="text" value="${escapeHtml(row.role)}" placeholder="e.g., Web / App / DB" oninput="updateVm(${idx}, 'role', this.value)"
               class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
           </td>
           <td class="py-2 px-1.5">
@@ -1101,30 +1376,30 @@
               class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs text-center" />
           </td>
           <td class="py-2 px-1.5">
-            <input type="number" min="0" value="${row.disk}" oninput="updateVm(${idx}, 'disk', Number(this.value))"
+            <input type="number" min="0" step="0.1" value="${row.disk}" oninput="updateVm(${idx}, 'disk', Number(this.value))"
               class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs text-center" />
           </td>
           <td class="py-2 px-2">
-            <select onchange="updateVm(${idx}, 'os', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs">
+            <select onchange="updateVm(${idx}, 'os', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white">
               ${OS_OPTIONS.map(o => `<option value="${o}" ${row.os === o ? "selected" : ""}>${o}</option>`).join("")}
             </select>
           </td>
           <td class="py-2 px-1.5">
-            <select onchange="updateVm(${idx}, 'loc', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-bold">
+            <select onchange="updateVm(${idx}, 'loc', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-bold bg-white">
               <option value="HQ" ${row.loc === "HQ" ? "selected" : ""}>HQ</option>
               <option value="DR" ${row.loc === "DR" ? "selected" : ""}>DR</option>
             </select>
           </td>
           <td class="py-2 px-1 text-center">
-            <button type="button" onclick="removeVmRow(${idx})" class="text-slate-400 hover:text-[#DA291C] font-bold text-base">×</button>
+            <button type="button" onclick="removeVmRow(${idx})" class="text-slate-400 hover:text-[#DA291C] font-bold text-base">&times;</button>
           </td>
         </tr>
       `).join("");
 
-      mobContainer.innerHTML = vmRows.map((row, idx) => `
+      mob.innerHTML = vmRows.map((row, idx) => `
         <div class="border border-slate-200 rounded-2xl p-3.5 bg-slate-50/80 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-extrabold uppercase text-[#14284B]">VM Group #${idx + 1}</span>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase text-[#0b162c]">VM Group #${idx + 1}</span>
             <button type="button" onclick="removeVmRow(${idx})" class="text-xs font-bold text-[#DA291C] px-2 py-1 rounded-lg bg-red-50">Remove</button>
           </div>
           <div class="grid grid-cols-2 gap-2.5">
@@ -1135,7 +1410,7 @@
               </select>
             </div>
             <div>
-              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Location</label>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Site</label>
               <select onchange="updateVm(${idx}, 'loc', this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 font-bold">
                 <option value="HQ" ${row.loc === "HQ" ? "selected" : ""}>HQ</option>
                 <option value="DR" ${row.loc === "DR" ? "selected" : ""}>DR</option>
@@ -1143,29 +1418,29 @@
             </div>
           </div>
           <div>
-            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">VM Role / Name</label>
+            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">VM Role / Name *</label>
             <input type="text" value="${escapeHtml(row.role)}" placeholder="e.g., Web / App / DB Server" oninput="updateVm(${idx}, 'role', this.value)"
               class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2" />
           </div>
           <div class="grid grid-cols-4 gap-2">
             <div>
-              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">QTY</label>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">QTY *</label>
               <input type="number" min="0" value="${row.qty}" oninput="updateVm(${idx}, 'qty', Number(this.value))"
                 class="w-full rounded-xl border border-slate-300 bg-white px-2 py-2 text-center font-bold" />
             </div>
             <div>
-              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">vCPU</label>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">vCPU *</label>
               <input type="number" min="0" value="${row.cpu}" oninput="updateVm(${idx}, 'cpu', Number(this.value))"
                 class="w-full rounded-xl border border-slate-300 bg-white px-2 py-2 text-center" />
             </div>
             <div>
-              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">RAM (GB)</label>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">RAM (GB) *</label>
               <input type="number" min="0" value="${row.ram}" oninput="updateVm(${idx}, 'ram', Number(this.value))"
                 class="w-full rounded-xl border border-slate-300 bg-white px-2 py-2 text-center" />
             </div>
             <div>
-              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Disk (GB)</label>
-              <input type="number" min="0" value="${row.disk}" oninput="updateVm(${idx}, 'disk', Number(this.value))"
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Disk (TB) *</label>
+              <input type="number" min="0" step="0.1" value="${row.disk}" oninput="updateVm(${idx}, 'disk', Number(this.value))"
                 class="w-full rounded-xl border border-slate-300 bg-white px-2 py-2 text-center" />
             </div>
           </div>
@@ -1183,6 +1458,7 @@
 
     function updateVm(idx, field, val) {
       vmRows[idx][field] = val;
+      if (validateStep2(false)) hideAlert();
       recalculateTotals();
       saveDraft();
     }
@@ -1212,7 +1488,7 @@
         return `
           <div class="border border-slate-200 rounded-2xl p-3.5 sm:p-4 bg-slate-50/70 space-y-3">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold uppercase text-[#14284B]">Security Layer #${idx + 1}</span>
+              <span class="text-xs font-extrabold uppercase text-[#0b162c]">Security Layer #${idx + 1}</span>
               <button type="button" onclick="removeSecurityRow(${idx})" class="text-xs font-bold text-[#DA291C] hover:underline">Remove</button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
@@ -1229,7 +1505,7 @@
                 </select>
               </div>
               <div class="sm:col-span-3">
-                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Edition & Throughput</label>
+                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Edition &amp; Throughput</label>
                 <select onchange="updateSecurity(${idx}, 'editionIndex', Number(this.value))" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2">
                   ${models.map((m, mIdx) => `<option value="${mIdx}" ${row.editionIndex === mIdx ? "selected" : ""}>${m.edition} (${m.throughput})</option>`).join("")}
                 </select>
@@ -1242,7 +1518,7 @@
             </div>
             <div class="text-[11px] text-slate-600 flex flex-wrap gap-3 pt-1">
               <span><strong>Management:</strong> ${selectedModel.mgmt}</span>
-              <span>•</span>
+              <span>&bull;</span>
               <span><strong>Features:</strong> ${selectedModel.features}</span>
             </div>
           </div>
@@ -1276,24 +1552,23 @@
     }
 
     // =========================================================================
-    // LIVE RESOURCE CALCULATION
+    // LIVE RESOURCE TOTALS (IN TB)
     // =========================================================================
     function recalculateTotals() {
-      let vms = 0, cpu = 0, ram = 0, disk = 0;
-
+      let vms = 0, cpu = 0, ram = 0, diskTb = 0;
       vmRows.forEach(r => {
         const q = Number(r.qty) || 0;
         vms += q;
         cpu += q * (Number(r.cpu) || 0);
         ram += q * (Number(r.ram) || 0);
-        disk += q * (Number(r.disk) || 0);
+        diskTb += q * (Number(r.disk) || 0);
       });
 
       const hasObj = document.getElementById("toggleObjStorage").checked;
-      const objGb = hasObj ? (Number(document.getElementById("objStorageSize").value) || 0) : 0;
+      const objTb = hasObj ? (Number(document.getElementById("s3Capacity").value) || 0) : 0;
 
       const hasOcp = document.getElementById("toggleOpenshift").checked;
-      let ocpCpu = 0, ocpRam = 0, ocpDisk = 0;
+      let ocpCpu = 0, ocpRam = 0, ocpDiskTb = 0;
       if (hasOcp) {
         ocpCpu = (Number(document.getElementById("ocpProdCpu").value) || 0) +
                  (Number(document.getElementById("ocpTestCpu").value) || 0) +
@@ -1301,59 +1576,249 @@
         ocpRam = (Number(document.getElementById("ocpProdRam").value) || 0) +
                  (Number(document.getElementById("ocpTestRam").value) || 0) +
                  (Number(document.getElementById("ocpDevRam").value) || 0);
-        ocpDisk = (Number(document.getElementById("ocpProdDisk").value) || 0) +
-                  (Number(document.getElementById("ocpTestDisk").value) || 0) +
-                  (Number(document.getElementById("ocpDevDisk").value) || 0);
+        ocpDiskTb = (Number(document.getElementById("ocpProdDisk").value) || 0) +
+                    (Number(document.getElementById("ocpTestDisk").value) || 0) +
+                    (Number(document.getElementById("ocpDevDisk").value) || 0);
       }
 
       const totalCpu = cpu + ocpCpu;
       const totalRam = ram + ocpRam;
-      const totalDisk = disk + objGb + ocpDisk;
+      const totalStorageTb = diskTb + objTb + ocpDiskTb;
 
-      document.getElementById("deskTotalVms").textContent = vms;
-      document.getElementById("deskTotalCpu").textContent = totalCpu;
-      document.getElementById("deskTotalRam").textContent = `${totalRam} GB`;
-      document.getElementById("deskTotalStorage").textContent = `${totalDisk} GB`;
+      document.getElementById("sideTotalVms").textContent = vms;
+      document.getElementById("sideTotalCpu").textContent = totalCpu;
+      document.getElementById("sideTotalRam").textContent = `${totalRam} GB`;
+      document.getElementById("sideTotalDisk").textContent = `${formatTb(totalStorageTb)} TB`;
 
       document.getElementById("mobTotalVms").textContent = vms;
       document.getElementById("mobTotalCpu").textContent = totalCpu;
-      document.getElementById("mobTotalRam").textContent = `${totalRam}G`;
-      document.getElementById("mobTotalStorage").textContent = `${totalDisk}G`;
+      document.getElementById("mobTotalRam").textContent = totalRam;
+      document.getElementById("mobTotalDisk").textContent = `${formatTb(totalStorageTb)} TB`;
 
       const hasWan = document.getElementById("toggleWan").checked;
       const hasNet = document.getElementById("toggleInternet").checked;
       const hasVpn = document.getElementById("toggleVpn").checked;
 
       const badges = [
-        `• VM Block Storage: <strong>${disk} GB</strong>`,
-        hasObj ? `• Object Storage: <strong>${objGb} GB</strong>` : `• Object Storage: <span class="text-slate-400">Not Required</span>`,
-        hasOcp ? `• OpenShift: <strong>${ocpCpu} vCPU / ${ocpRam} GB RAM</strong>` : `• OpenShift: <span class="text-slate-400">Not Required</span>`,
-        hasWan ? `• WAN Aggregation: <strong>${document.getElementById("wanBandwidth").value || 0} Mbps</strong>` : `• WAN Branches: <span class="text-slate-400">Not Required</span>`,
-        hasNet ? `• Internet: <strong>${document.getElementById("internetBandwidth").value || 0} Mbps (${document.getElementById("realIpsCount").value || 0} IPs)</strong>` : `• Internet: <span class="text-slate-400">Not Required</span>`,
-        hasVpn ? `• Remote Access VPN: <strong>${document.getElementById("vpnQty").value || 0} Users</strong>` : `• Remote Access VPN: <span class="text-slate-400">Not Required</span>`
+        `&bull; VM Block Storage: <strong>${formatTb(diskTb)} TB</strong>`,
+        hasObj ? `&bull; Object Storage: <strong>${formatTb(objTb)} TB</strong>` : `&bull; Object Storage: <span class="text-slate-400">Not Required</span>`,
+        hasOcp ? `&bull; OpenShift: <strong>${ocpCpu} vCPU / ${ocpRam} GB / ${formatTb(ocpDiskTb)} TB</strong>` : `&bull; OpenShift: <span class="text-slate-400">Not Required</span>`,
+        hasWan ? `&bull; WAN Aggregation: <strong>${document.getElementById("wanBandwidth").value || 0} Mbps</strong>` : `&bull; WAN Branches: <span class="text-slate-400">Not Required</span>`,
+        hasNet ? `&bull; Internet: <strong>${document.getElementById("internetBandwidth").value || 0} Mbps (${document.getElementById("realIpsCount").value || 0} IPs)</strong>` : `&bull; Internet: <span class="text-slate-400">Not Required</span>`,
+        hasVpn ? `&bull; Remote Access VPN: <strong>${document.getElementById("vpnQty").value || 0} Users</strong>` : `&bull; Remote Access VPN: <span class="text-slate-400">Not Required</span>`
       ];
 
-      document.getElementById("deskExtraBadges").innerHTML = badges.map(b => `<div>${b}</div>`).join("");
-      document.getElementById("mobileDrawerContent").innerHTML = badges.map(b => `<div class="py-1 border-b border-white/10">${b}</div>`).join("");
-    }
-
-    function openMobileDrawer() {
-      document.getElementById("mobileDrawer").classList.remove("hidden");
-    }
-    function closeMobileDrawer() {
-      document.getElementById("mobileDrawer").classList.add("hidden");
+      document.getElementById("sideExtraBadges").innerHTML = badges.map(b => `<div>${b}</div>`).join("");
     }
 
     // =========================================================================
-    // REPORT GENERATION & EMAIL SUBMISSION
+    // OFFICIAL A4 PDF PREVIEW & PLAIN TEXT REPORT
     // =========================================================================
+    function openPdfPreview() {
+      const orgName = document.getElementById("orgName").value.trim();
+      const contactName = document.getElementById("contactName").value.trim();
+      const contactEmail = document.getElementById("contactEmail").value.trim();
+      const contactPhone = document.getElementById("contactPhone").value.trim();
+      const projectName = document.getElementById("projectName").value.trim();
+      const goLive = document.getElementById("goLive").value.trim();
+      const projectOverview = document.getElementById("projectOverview").value.trim();
+
+      let html = `
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #DA291C; padding-bottom:10px; margin-bottom:14px;">
+          <div>
+            <div style="font-size:18px; font-weight:800; color:#0b162c;">eFinance <span style="color:#DA291C;">Cloud</span></div>
+            <div style="font-size:12px; font-weight:700; color:#475569;">Virtual Datacenter (VDC) Sizing Specification</div>
+          </div>
+          <div style="text-align:right; font-size:10px; color:#64748b;">
+            <div><strong>Date:</strong> ${new Date().toLocaleDateString('en-GB')}</div>
+            <div><strong>Recipient:</strong> ${TARGET_EMAIL}</div>
+          </div>
+        </div>
+      `;
+
+      // Section 1: Client Info
+      let clientRows = "";
+      if (orgName) clientRows += `<tr><td style="width:32%; font-weight:700;">Organization Name</td><td>${escapeHtml(orgName)}</td></tr>`;
+      if (contactName) clientRows += `<tr><td style="font-weight:700;">Contact Person</td><td>${escapeHtml(contactName)}</td></tr>`;
+      if (contactEmail) clientRows += `<tr><td style="font-weight:700;">Corporate Email</td><td>${escapeHtml(contactEmail)}</td></tr>`;
+      if (contactPhone) clientRows += `<tr><td style="font-weight:700;">Mobile / Phone</td><td>${escapeHtml(contactPhone)}</td></tr>`;
+      if (projectName) clientRows += `<tr><td style="font-weight:700;">Project / Workload Name</td><td>${escapeHtml(projectName)}</td></tr>`;
+      if (goLive) clientRows += `<tr><td style="font-weight:700;">Target Go-Live Timeline</td><td>${escapeHtml(goLive)}</td></tr>`;
+      if (projectOverview) clientRows += `<tr><td style="font-weight:700;">Solution Overview</td><td>${escapeHtml(projectOverview)}</td></tr>`;
+
+      if (clientRows) {
+        html += `<div class="pdf-section-title">1. Client &amp; Project Overview</div><table class="pdf-table"><tbody>${clientRows}</tbody></table>`;
+      }
+
+      // Section 2: VMs
+      let vmTableRows = "";
+      let sumVms = 0, sumCpu = 0, sumRam = 0, sumDisk = 0;
+      vmRows.forEach(r => {
+        const qty = Number(r.qty) || 0;
+        const cpu = Number(r.cpu) || 0;
+        const ram = Number(r.ram) || 0;
+        const disk = Number(r.disk) || 0;
+        if (r.role.trim() || qty > 0 || cpu > 0 || ram > 0 || disk > 0) {
+          sumVms += qty;
+          sumCpu += qty * cpu;
+          sumRam += qty * ram;
+          sumDisk += qty * disk;
+          vmTableRows += `
+            <tr>
+              <td>${escapeHtml(r.env)} (${escapeHtml(r.loc)})</td>
+              <td>${escapeHtml(r.role) || "-"}</td>
+              <td>${escapeHtml(r.os)}</td>
+              <td style="text-align:center;">${qty}</td>
+              <td style="text-align:center;">${cpu}</td>
+              <td style="text-align:center;">${ram} GB</td>
+              <td style="text-align:center;">${formatTb(disk)} TB</td>
+            </tr>
+          `;
+        }
+      });
+
+      if (vmTableRows) {
+        html += `
+          <div class="pdf-section-title">2. Virtual Machines Compute &amp; Storage</div>
+          <table class="pdf-table">
+            <thead>
+              <tr>
+                <th>Env / Site</th>
+                <th>VM Role</th>
+                <th>Operating System</th>
+                <th style="text-align:center;">QTY</th>
+                <th style="text-align:center;">vCPU</th>
+                <th style="text-align:center;">RAM (GB)</th>
+                <th style="text-align:center;">Storage (TB)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${vmTableRows}
+              <tr style="font-weight:800; background:#e2e8f0;">
+                <td colspan="3">TOTAL VM COMPUTE &amp; BLOCK STORAGE</td>
+                <td style="text-align:center;">${sumVms} VMs</td>
+                <td style="text-align:center;">${sumCpu} vCPU</td>
+                <td style="text-align:center;">${sumRam} GB</td>
+                <td style="text-align:center;">${formatTb(sumDisk)} TB</td>
+              </tr>
+            </tbody>
+          </table>
+        `;
+      }
+
+      // Object Storage (Only if toggled)
+      if (document.getElementById("toggleObjStorage").checked) {
+        const s3Cap = Number(document.getElementById("s3Capacity").value) || 0;
+        const s3Acc = document.getElementById("s3Access").value;
+        const s3Notes = document.getElementById("s3Notes").value.trim();
+        html += `
+          <div class="pdf-section-title">Object Storage (S3 Compatible)</div>
+          <table class="pdf-table"><tbody>
+            <tr><td style="width:32%; font-weight:700;">Required Capacity</td><td>${formatTb(s3Cap)} TB</td></tr>
+            <tr><td style="font-weight:700;">Access Method</td><td>${escapeHtml(s3Acc)}</td></tr>
+            ${s3Notes ? `<tr><td style="font-weight:700;">Notes</td><td>${escapeHtml(s3Notes)}</td></tr>` : ""}
+          </tbody></table>
+        `;
+      }
+
+      // OpenShift (Only if toggled)
+      if (document.getElementById("toggleOpenshift").checked) {
+        html += `
+          <div class="pdf-section-title">Red Hat OpenShift Container Platform</div>
+          <table class="pdf-table">
+            <thead>
+              <tr><th>Cluster</th><th style="text-align:center;">vCPU</th><th style="text-align:center;">RAM (GB)</th><th style="text-align:center;">Storage (TB)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Production</td><td style="text-align:center;">${document.getElementById("ocpProdCpu").value || 0}</td><td style="text-align:center;">${document.getElementById("ocpProdRam").value || 0} GB</td><td style="text-align:center;">${formatTb(document.getElementById("ocpProdDisk").value)} TB</td></tr>
+              <tr><td>Test</td><td style="text-align:center;">${document.getElementById("ocpTestCpu").value || 0}</td><td style="text-align:center;">${document.getElementById("ocpTestRam").value || 0} GB</td><td style="text-align:center;">${formatTb(document.getElementById("ocpTestDisk").value)} TB</td></tr>
+              <tr><td>Dev</td><td style="text-align:center;">${document.getElementById("ocpDevCpu").value || 0}</td><td style="text-align:center;">${document.getElementById("ocpDevRam").value || 0} GB</td><td style="text-align:center;">${formatTb(document.getElementById("ocpDevDisk").value)} TB</td></tr>
+            </tbody>
+          </table>
+        `;
+      }
+
+      // Backup (Only if toggled)
+      if (document.getElementById("toggleBackup").checked) {
+        const bCap = formatTb(document.getElementById("backupCapacity").value);
+        const bRet = document.getElementById("backupRetention").value;
+        const bRpo = document.getElementById("drRpo").value.trim();
+        html += `
+          <div class="pdf-section-title">Managed Backup &amp; Disaster Recovery</div>
+          <table class="pdf-table"><tbody>
+            <tr><td style="width:32%; font-weight:700;">Initial Backup Capacity</td><td>${bCap} TB</td></tr>
+            <tr><td style="font-weight:700;">Retention Policy</td><td>${escapeHtml(bRet)}</td></tr>
+            ${bRpo ? `<tr><td style="font-weight:700;">DR RPO / RTO</td><td>${escapeHtml(bRpo)}</td></tr>` : ""}
+          </tbody></table>
+        `;
+      }
+
+      // Connectivity (Only enabled modules)
+      let netRows = "";
+      if (document.getElementById("toggleWan").checked) {
+        netRows += `<tr><td style="width:32%; font-weight:700;">Remote Locations (WAN)</td><td>${document.getElementById("wanBandwidth").value || 0} Mbps (${document.getElementById("wanBranches").value || 0} Branches)</td></tr>`;
+      }
+      if (document.getElementById("toggleInternet").checked) {
+        netRows += `<tr><td style="width:32%; font-weight:700;">Dedicated Internet</td><td>${document.getElementById("internetBandwidth").value || 0} Mbps (${document.getElementById("realIpsCount").value || 0} Public Real IPs)</td></tr>`;
+      }
+      if (document.getElementById("toggleVpn").checked) {
+        netRows += `<tr><td style="width:32%; font-weight:700;">Remote Access VPN</td><td>${document.getElementById("vpnQty").value || 0} Concurrent Users / Tunnels</td></tr>`;
+      }
+      if (netRows) {
+        html += `<div class="pdf-section-title">3. Network Connectivity</div><table class="pdf-table"><tbody>${netRows}</tbody></table>`;
+      }
+
+      // Security Appliances (Only QTY > 0)
+      const activeSec = securityRows.filter(s => (Number(s.qty) || 0) > 0);
+      if (activeSec.length > 0) {
+        html += `
+          <div class="pdf-section-title">Network Security Appliances (NGFW &amp; WAF)</div>
+          <table class="pdf-table">
+            <thead>
+              <tr><th>Layer</th><th>Vendor</th><th>Edition &amp; Throughput</th><th>Management</th><th style="text-align:center;">QTY</th></tr>
+            </thead>
+            <tbody>
+              ${activeSec.map(s => {
+                const m = (SECURITY_CATALOG[s.vendor] || [])[s.editionIndex] || {};
+                return `<tr><td>${escapeHtml(s.layer)}</td><td>${escapeHtml(s.vendor)}</td><td>${m.edition} (${m.throughput})</td><td>${m.mgmt}</td><td style="text-align:center;">${s.qty}</td></tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+        `;
+      }
+
+      // Managed Services
+      let msRows = "";
+      if (document.getElementById("msInfra").checked) msRows += `<tr><td>&#10003; Infrastructure &amp; Operating Systems Managed Services (24/7 Operations)</td></tr>`;
+      if (document.getElementById("msNetwork").checked) msRows += `<tr><td>&#10003; Network &amp; Security Managed Services (SOC &amp; NOC)</td></tr>`;
+      if (document.getElementById("msDatabase").checked) {
+        const tier = document.querySelector('input[name="dbSupportTier"]:checked')?.value || "";
+        msRows += `<tr><td>&#10003; Database Managed Services — ${escapeHtml(tier)}</td></tr>`;
+      }
+      if (msRows) {
+        html += `<div class="pdf-section-title">4. Managed Services Scope</div><table class="pdf-table"><tbody>${msRows}</tbody></table>`;
+      }
+
+      const notes = document.getElementById("finalNotes").value.trim();
+      if (notes) {
+        html += `<div class="pdf-section-title">Additional Technical Notes</div><table class="pdf-table"><tbody><tr><td>${escapeHtml(notes)}</td></tr></tbody></table>`;
+      }
+
+      document.getElementById("a4PdfContent").innerHTML = html;
+      document.getElementById("pdfModalContainer").classList.remove("hidden");
+    }
+
+    function closePdfPreview() {
+      document.getElementById("pdfModalContainer").classList.add("hidden");
+    }
+
     function buildFormattedReport() {
-      const org = document.getElementById("clientOrg").value.trim() || "N/A";
-      const contact = document.getElementById("clientName").value.trim() || "N/A";
-      const email = document.getElementById("clientEmail").value.trim() || "N/A";
-      const phone = document.getElementById("clientPhone").value.trim() || "N/A";
+      const org = document.getElementById("orgName").value.trim() || "N/A";
+      const contact = document.getElementById("contactName").value.trim() || "N/A";
+      const email = document.getElementById("contactEmail").value.trim() || "N/A";
+      const phone = document.getElementById("contactPhone").value.trim() || "N/A";
       const project = document.getElementById("projectName").value.trim() || "N/A";
-      const overview = document.getElementById("solutionOverview").value.trim() || "N/A";
+      const overview = document.getElementById("projectOverview").value.trim() || "N/A";
 
       let lines = [
         "====================================================================",
@@ -1364,170 +1829,133 @@
         `Email             : ${email}`,
         `Phone             : ${phone}`,
         `Project Name      : ${project}`,
-        `Architecture File : ${diagramFileName}`,
         "",
         "1. SOLUTION OVERVIEW",
         "--------------------------------------------------------------------",
         overview,
         "",
-        "2. VIRTUAL MACHINES SIZING",
+        "2. VIRTUAL MACHINES SIZING (STORAGE IN TB)",
         "--------------------------------------------------------------------"
       ];
 
-      let tVms = 0, tCpu = 0, tRam = 0, tDisk = 0, rowIndex = 0;
+      let tVms = 0, tCpu = 0, tRam = 0, tDiskTb = 0, idx = 0;
       vmRows.forEach(r => {
         const q = Number(r.qty) || 0;
         if (q > 0 || r.role.trim() !== "") {
-          rowIndex++;
+          idx++;
           tVms += q;
           tCpu += q * (Number(r.cpu) || 0);
           tRam += q * (Number(r.ram) || 0);
-          tDisk += q * (Number(r.disk) || 0);
-          lines.push(`${rowIndex}. [${r.env} | ${r.loc}] ${r.role || "Unnamed VM"} — QTY: ${q} | ${r.cpu} vCPU | ${r.ram} GB RAM | ${r.disk} GB Disk | OS: ${r.os}`);
+          tDiskTb += q * (Number(r.disk) || 0);
+          lines.push(`${idx}. [${r.env} | ${r.loc}] ${r.role} — QTY: ${q} | ${r.cpu} vCPU | ${r.ram} GB RAM | ${formatTb(r.disk)} TB Storage | OS: ${r.os}`);
         }
       });
-      if (rowIndex === 0) lines.push("No Virtual Machines specified.");
-      lines.push(`>> VM Totals: ${tVms} VMs | ${tCpu} vCPU | ${tRam} GB RAM | ${tDisk} GB Block Storage`);
+      lines.push(`>> VM Totals: ${tVms} VMs | ${tCpu} vCPU | ${tRam} GB RAM | ${formatTb(tDiskTb)} TB Storage`);
 
-      lines.push("", "3. OBJECT STORAGE & OPENSHIFT", "--------------------------------------------------------------------");
       if (document.getElementById("toggleObjStorage").checked) {
-        lines.push(`Object Storage    : YES — ${document.getElementById("objStorageSize").value} GB (${document.getElementById("objStorageAccess").value})`);
-      } else {
-        lines.push("Object Storage    : NO (Not Required)");
+        lines.push(`Object Storage    : YES — ${formatTb(document.getElementById("s3Capacity").value)} TB (${document.getElementById("s3Access").value})`);
       }
-
       if (document.getElementById("toggleOpenshift").checked) {
-        lines.push(`OpenShift Cluster : YES`);
-        lines.push(`  - Prod: ${document.getElementById("ocpProdCpu").value} vCPU, ${document.getElementById("ocpProdRam").value} GB RAM, ${document.getElementById("ocpProdDisk").value} GB Disk`);
-        lines.push(`  - Test: ${document.getElementById("ocpTestCpu").value} vCPU, ${document.getElementById("ocpTestRam").value} GB RAM, ${document.getElementById("ocpTestDisk").value} GB Disk`);
-        lines.push(`  - Dev : ${document.getElementById("ocpDevCpu").value} vCPU, ${document.getElementById("ocpDevRam").value} GB RAM, ${document.getElementById("ocpDevDisk").value} GB Disk`);
-        lines.push(`  - Mgmt: ${document.getElementById("ocpMgmt").value} | CI/CD: ${document.getElementById("ocpCicd").value}`);
-        lines.push(`  - Security: ${document.getElementById("ocpSec").value} | SDS: ${document.getElementById("ocpSds").value || "N/A"}`);
-      } else {
-        lines.push("OpenShift Cluster : NO (Not Required)");
+        lines.push(`OpenShift Cluster : YES (Prod: ${document.getElementById("ocpProdCpu").value}vCPU/${document.getElementById("ocpProdRam").value}GB/${formatTb(document.getElementById("ocpProdDisk").value)}TB)`);
+      }
+      if (document.getElementById("toggleBackup").checked) {
+        lines.push(`Managed Backup    : YES — ${formatTb(document.getElementById("backupCapacity").value)} TB (${document.getElementById("backupRetention").value})`);
       }
 
-      lines.push("", "4. BACKUP SERVICES", "--------------------------------------------------------------------");
-      lines.push(`Initial Data      : ${document.getElementById("backupInitialGb").value} GB`);
-      lines.push(`Expected Growth   : ${document.getElementById("backupGrowth").value || "Not specified"}`);
-      lines.push(`Retention Policy  : ${document.getElementById("backupCustomPolicy").value}`);
+      lines.push("", "3. NETWORK & SECURITY", "--------------------------------------------------------------------");
+      if (document.getElementById("toggleWan").checked) lines.push(`WAN Branches      : YES — ${document.getElementById("wanBandwidth").value} Mbps (${document.getElementById("wanBranches").value} Branches)`);
+      if (document.getElementById("toggleInternet").checked) lines.push(`Internet          : YES — ${document.getElementById("internetBandwidth").value} Mbps (${document.getElementById("realIpsCount").value} Real IPs)`);
+      if (document.getElementById("toggleVpn").checked) lines.push(`Remote Access VPN : YES — ${document.getElementById("vpnQty").value} Users`);
 
-      lines.push("", "5. NETWORK CONNECTIVITY", "--------------------------------------------------------------------");
-      if (document.getElementById("toggleWan").checked) {
-        lines.push(`Remote Branches (WAN) : YES — ${document.getElementById("wanBandwidth").value} Mbps`);
-      } else {
-        lines.push("Remote Branches (WAN) : NO (Not Required)");
-      }
+      const activeSec = securityRows.filter(s => (Number(s.qty) || 0) > 0);
+      activeSec.forEach((s, i) => {
+        const m = (SECURITY_CATALOG[s.vendor] || [])[s.editionIndex] || {};
+        lines.push(`  ${i + 1}. ${s.layer}: ${s.vendor} ${m.edition} (${m.throughput}) x QTY ${s.qty} [${m.mgmt}]`);
+      });
 
-      if (document.getElementById("toggleInternet").checked) {
-        lines.push(`Internet Connectivity : YES — ${document.getElementById("internetBandwidth").value} Mbps | Real IPs: ${document.getElementById("realIpsCount").value}`);
-      } else {
-        lines.push("Internet Connectivity : NO (Not Required)");
-      }
-
-      if (document.getElementById("toggleVpn").checked) {
-        lines.push(`Remote Access VPN     : YES — ${document.getElementById("vpnQty").value} Users/Tunnels`);
-      } else {
-        lines.push("Remote Access VPN     : NO (Not Required)");
-      }
-
-      lines.push("", "6. NETWORK SECURITY APPLIANCES", "--------------------------------------------------------------------");
-      const activeSec = securityRows.filter(s => Number(s.qty) > 0);
-      if (activeSec.length === 0) {
-        lines.push("No dedicated firewall/WAF appliances selected.");
-      } else {
-        activeSec.forEach((s, i) => {
-          const m = (SECURITY_CATALOG[s.vendor] || [])[s.editionIndex] || {};
-          lines.push(`${i + 1}. ${s.layer}: ${s.vendor} ${m.edition} (${m.throughput}) x QTY ${s.qty} [${m.mgmt}]`);
-        });
-      }
-
-      lines.push("", "7. MANAGED SERVICES", "--------------------------------------------------------------------");
-      lines.push(`Infrastructure & OS   : ${document.getElementById("msInfra").checked ? "Included (24/7)" : "Not Required"}`);
-      lines.push(`Network & Security    : ${document.getElementById("msNetwork").checked ? "Included (24/7)" : "Not Required"}`);
+      lines.push("", "4. MANAGED SERVICES", "--------------------------------------------------------------------");
+      lines.push(`Infrastructure & OS : ${document.getElementById("msInfra").checked ? "Included (24/7)" : "Not Required"}`);
+      lines.push(`Network & Security  : ${document.getElementById("msNetwork").checked ? "Included (24/7)" : "Not Required"}`);
       if (document.getElementById("msDatabase").checked) {
         const tier = document.querySelector('input[name="dbSupportTier"]:checked')?.value || "";
-        lines.push(`Database Managed Svc  : Included — ${tier}`);
+        lines.push(`Database Managed    : Included — ${tier}`);
       } else {
-        lines.push("Database Managed Svc  : Not Required");
+        lines.push(`Database Managed    : Not Required`);
       }
 
       return lines.join("\n");
     }
 
     function renderReviewStep() {
-      const org = escapeHtml(document.getElementById("clientOrg").value.trim());
-      const contact = escapeHtml(document.getElementById("clientName").value.trim());
-      const email = escapeHtml(document.getElementById("clientEmail").value.trim());
-      const phone = escapeHtml(document.getElementById("clientPhone").value.trim());
+      const org = escapeHtml(document.getElementById("orgName").value.trim());
+      const contact = escapeHtml(document.getElementById("contactName").value.trim());
+      const email = escapeHtml(document.getElementById("contactEmail").value.trim());
+      const phone = escapeHtml(document.getElementById("contactPhone").value.trim());
       const project = escapeHtml(document.getElementById("projectName").value.trim());
 
       document.getElementById("reviewClientCard").innerHTML = `
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <div><span class="text-slate-500 font-semibold">Organization:</span> <strong class="text-[#14284B]">${org}</strong></div>
-          <div><span class="text-slate-500 font-semibold">Contact:</span> <strong class="text-[#14284B]">${contact}</strong></div>
-          <div><span class="text-slate-500 font-semibold">Email:</span> <strong class="text-[#14284B]">${email}</strong></div>
-          <div><span class="text-slate-500 font-semibold">Phone:</span> <strong class="text-[#14284B]">${phone}</strong></div>
+          <div><span class="text-slate-500 font-semibold">Organization:</span> <strong class="text-[#0b162c]">${org}</strong></div>
+          <div><span class="text-slate-500 font-semibold">Contact:</span> <strong class="text-[#0b162c]">${contact}</strong></div>
+          <div><span class="text-slate-500 font-semibold">Email:</span> <strong class="text-[#0b162c]">${email}</strong></div>
+          <div><span class="text-slate-500 font-semibold">Phone:</span> <strong class="text-[#0b162c]">${phone}</strong></div>
           <div class="sm:col-span-2"><span class="text-slate-500 font-semibold">Project Name:</span> <strong class="text-[#DA291C]">${project}</strong></div>
         </div>
       `;
-
       document.getElementById("reviewTextPreview").textContent = buildFormattedReport();
     }
 
+    // =========================================================================
+    // EMAIL SUBMISSION & EXPORT
+    // =========================================================================
     async function submitQuestionnaire() {
-      if (!validateStep1(true)) {
-        goToStep(1, false);
-        return;
-      }
+      if (!validateStep1(true)) { goToStep(1, false); return; }
+      if (!validateStep2(true)) { goToStep(2, false); return; }
 
       const btn = document.getElementById("primarySubmitBtn");
-      const originalHtml = btn.innerHTML;
+      const orig = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = `<span>Sending to eFinance Cloud...</span>`;
+      btn.textContent = "Dispatching to eFinance Cloud...";
 
       const reportText = buildFormattedReport();
-      const org = document.getElementById("clientOrg").value.trim();
+      const org = document.getElementById("orgName").value.trim();
       const project = document.getElementById("projectName").value.trim();
-      const clientEmail = document.getElementById("clientEmail").value.trim();
+      const clientEmail = document.getElementById("contactEmail").value.trim();
 
       try {
-        const response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(TARGET_EMAIL)}`, {
+        const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(TARGET_EMAIL)}`, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-          },
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
           body: JSON.stringify({
             _subject: `eFinance Cloud VDC Questionnaire — ${org} (${project})`,
             _replyto: clientEmail,
             _template: "table",
             Organization: org,
             Project_Name: project,
-            Contact_Person: document.getElementById("clientName").value.trim(),
+            Contact_Person: document.getElementById("contactName").value.trim(),
             Client_Email: clientEmail,
-            Phone: document.getElementById("clientPhone").value.trim(),
+            Phone: document.getElementById("contactPhone").value.trim(),
             Full_Technical_Questionnaire: reportText
           })
         });
 
-        if (response.ok) {
+        if (res.ok) {
           document.getElementById("successModalMsg").innerHTML =
             `Your Virtual Datacenter specifications for <strong>${escapeHtml(org)} — ${escapeHtml(project)}</strong> have been transmitted directly to <strong>${TARGET_EMAIL}</strong>.`;
           document.getElementById("successModal").classList.remove("hidden");
         } else {
           openFallbackMailto();
         }
-      } catch (err) {
+      } catch (e) {
         openFallbackMailto();
       } finally {
         btn.disabled = false;
-        btn.innerHTML = originalHtml;
+        btn.innerHTML = orig;
       }
     }
 
     function openFallbackMailto() {
-      const org = document.getElementById("clientOrg").value.trim() || "Client";
+      const org = document.getElementById("orgName").value.trim() || "Client";
       const project = document.getElementById("projectName").value.trim() || "VDC";
       const subject = encodeURIComponent(`eFinance Cloud VDC Questionnaire — ${org} (${project})`);
       const body = encodeURIComponent(buildFormattedReport());
@@ -1539,20 +1967,20 @@
     }
 
     function copyReportText() {
-      const buffer = document.getElementById("copyBuffer");
-      buffer.value = buildFormattedReport();
-      buffer.select();
-      buffer.setSelectionRange(0, 99999);
+      const buf = document.getElementById("copyBuffer");
+      buf.value = buildFormattedReport();
+      buf.select();
+      buf.setSelectionRange(0, 99999);
       try {
         document.execCommand("copy");
-        showToast("Full questionnaire specification copied to clipboard!");
+        showToast("Full questionnaire specification copied!");
       } catch (e) {
-        showToast("Unable to copy. Please use Download .TXT instead.", true);
+        showToast("Use Download .TXT or PDF instead.", true);
       }
     }
 
     function downloadTxtReport() {
-      const org = (document.getElementById("clientOrg").value.trim() || "eFinance_Client").replace(/\s+/g, "_");
+      const org = (document.getElementById("orgName").value.trim() || "eFinance_Client").replace(/\s+/g, "_");
       const blob = new Blob([buildFormattedReport()], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -1570,36 +1998,36 @@
     }
 
     // =========================================================================
-    // LOCAL DRAFT PERSISTENCE (v3 ZERO-INIT) & RESET MODAL
+    // LOCAL DRAFT & RESET
     // =========================================================================
     function saveDraft() {
       try {
-        const draft = {
-          clientOrg: document.getElementById("clientOrg").value,
-          clientName: document.getElementById("clientName").value,
-          clientEmail: document.getElementById("clientEmail").value,
-          clientPhone: document.getElementById("clientPhone").value,
+        localStorage.setItem("efinance_vdc_draft_v5", JSON.stringify({
+          orgName: document.getElementById("orgName").value,
+          contactName: document.getElementById("contactName").value,
+          contactEmail: document.getElementById("contactEmail").value,
+          contactPhone: document.getElementById("contactPhone").value,
           projectName: document.getElementById("projectName").value,
-          solutionOverview: document.getElementById("solutionOverview").value,
+          goLive: document.getElementById("goLive").value,
+          projectOverview: document.getElementById("projectOverview").value,
           vmRows,
           securityRows
-        };
-        localStorage.setItem("efinance_vdc_draft_v3", JSON.stringify(draft));
+        }));
       } catch (e) {}
     }
 
     function loadDraft() {
       try {
-        localStorage.removeItem("efinance_vdc_draft_v2");
-        const raw = localStorage.getItem("efinance_vdc_draft_v3");
+        const raw = localStorage.getItem("efinance_vdc_draft_v5");
         if (!raw) return;
         const d = JSON.parse(raw);
-        if (d.clientOrg) document.getElementById("clientOrg").value = d.clientOrg;
-        if (d.clientName) document.getElementById("clientName").value = d.clientName;
-        if (d.clientEmail) document.getElementById("clientEmail").value = d.clientEmail;
-        if (d.clientPhone) document.getElementById("clientPhone").value = d.clientPhone;
+        if (d.orgName) document.getElementById("orgName").value = d.orgName;
+        if (d.contactName) document.getElementById("contactName").value = d.contactName;
+        if (d.contactEmail) document.getElementById("contactEmail").value = d.contactEmail;
+        if (d.contactPhone) document.getElementById("contactPhone").value = d.contactPhone;
         if (d.projectName) document.getElementById("projectName").value = d.projectName;
-        if (d.solutionOverview) document.getElementById("solutionOverview").value = d.solutionOverview;
+        if (d.goLive) document.getElementById("goLive").value = d.goLive;
+        if (d.projectOverview) document.getElementById("projectOverview").value = d.projectOverview;
         if (Array.isArray(d.vmRows) && d.vmRows.length) vmRows = d.vmRows;
         if (Array.isArray(d.securityRows)) securityRows = d.securityRows;
       } catch (e) {}
@@ -1608,17 +2036,15 @@
     function openResetModal() {
       document.getElementById("resetModal").classList.remove("hidden");
     }
-
     function closeResetModal() {
       document.getElementById("resetModal").classList.add("hidden");
     }
-
     function confirmResetForm() {
-      localStorage.removeItem("efinance_vdc_draft_v3");
+      localStorage.removeItem("efinance_vdc_draft_v5");
       location.reload();
     }
 
-    // INIT ON LOAD
+    // INIT
     loadDraft();
     renderStepper();
     renderVmRows();
