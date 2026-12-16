@@ -457,6 +457,12 @@
               <textarea id="projectOverview" name="project_overview" rows="3" placeholder="Briefly describe the application architecture, expected users, or compliance requirements..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-red-600"></textarea>
             </div>
 
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Solution Architecture Diagram (Optional)</label>
+              <input type="file" id="solutionDiagram" name="solution_diagram" accept=".png,.jpg,.jpeg,.pdf,.vsdx,image/png,image/jpeg,application/pdf" onchange="updateDiagramFileName()" class="w-full text-xs text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-800 file:text-white hover:file:bg-slate-700 border border-slate-300 rounded-xl p-2" />
+              <p id="solutionDiagramName" class="text-xs text-slate-500 mt-1">PNG, JPG, PDF, or VSDX. The selected filename will be included in the PDF summary.</p>
+            </div>
+
             <div class="pt-2 flex justify-end">
               <button type="button" onclick="nextStep(1)" class="px-6 py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold text-sm rounded-xl shadow transition">
                 Next: Compute &amp; Storage &rarr;
@@ -499,6 +505,14 @@
                     <option value="">Select Tier...</option>
                     <option value="Standard High-Performance">Standard High-Performance</option>
                     <option value="Archive / Cold Storage">Archive / Cold Storage</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Access Method</label>
+                  <select id="s3AccessMethod" name="s3_access_method" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white">
+                    <option value="">Select Access Method...</option>
+                    <option value="Default Internal Access (HTTP - Isolated Network)">Default Internal Access (HTTP - Isolated Network)</option>
+                    <option value="Internal Access over HTTPS (SSL/TLS Offloading - Extra Cost)">Internal Access over HTTPS (SSL/TLS Offloading - Extra Cost)</option>
                   </select>
                 </div>
                 <div>
@@ -562,6 +576,38 @@
                   <label class="block text-xs font-bold text-slate-600 mb-1">OpenShift Edition / Notes</label>
                   <input type="text" id="ocpNotes" name="ocp_notes" placeholder="e.g., OpenShift Platform Plus, CI/CD pipelines" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
                 </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Master Node Sizing (QTY / vCPU / RAM GB / Disk GB)</label>
+                  <input type="text" id="ocpMasterSizing" name="ocp_master_sizing" placeholder="e.g., 3 / 8 / 32 / 120" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Infrastructure Node Sizing (QTY / vCPU / RAM GB / Disk GB)</label>
+                  <input type="text" id="ocpInfraSizing" name="ocp_infra_sizing" placeholder="e.g., 2 / 8 / 32 / 120" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Platform Management Responsibility</label>
+                  <select id="ocpManagement" name="ocp_management" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                    <option value="">Select Responsibility...</option>
+                    <option>eFinance Cloud Managed</option><option>Customer Team Managed</option><option>Shared Responsibility</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Application Deployment &amp; CI/CD</label>
+                  <select id="ocpCicd" name="ocp_cicd" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                    <option value="">Select Approach...</option>
+                    <option>Managed by Customer DevOps Team</option><option>Using CI/CD Pipelines (Jenkins / GitLab CI / ArgoCD)</option><option>Require Support from eFinance Cloud Team</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Container Security Solution</label>
+                  <select id="ocpSecurity" name="ocp_security" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                    <option value="">Select...</option><option>No, not required</option><option>No, but planning to integrate</option><option>Yes (Prisma Cloud / ACS / Aqua)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Software-Defined Storage (SDS) Needs</label>
+                  <input type="text" id="ocpSds" name="ocp_sds" placeholder="e.g., Dynamic volume provisioning, 2TB" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                </div>
               </div>
             </div>
 
@@ -581,6 +627,10 @@
 
               <div id="backupDetails" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-100">
                 <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Initial Backup Data (GB)</label>
+                  <input type="number" min="0" id="backupInitialGb" name="backup_initial_gb" placeholder="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
                   <label class="block text-xs font-bold text-slate-600 mb-1">Backup Capacity (TB)</label>
                   <input type="number" step="0.1" min="0" id="backupCapacity" name="backup_capacity" placeholder="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
                 </div>
@@ -596,6 +646,14 @@
                 <div>
                   <label class="block text-xs font-bold text-slate-600 mb-1">DR Replication RPO/RTO</label>
                   <input type="text" id="drRpo" name="dr_rpo" placeholder="e.g., RPO 15m / RTO 2h" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Expected Annual Backup Data Growth</label>
+                  <input type="text" id="backupGrowth" name="backup_growth" placeholder="e.g., 20% per year / 500 GB" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Custom Policy / Retention Details</label>
+                  <input type="text" id="backupCustomPolicy" name="backup_custom_policy" placeholder="e.g., 30-day standard policy" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
                 </div>
               </div>
             </div>
@@ -746,6 +804,11 @@
           <div class="p-6 space-y-5">
             <div>
               <h3 class="text-sm font-extrabold text-slate-800 mb-3">Managed Operations &amp; Support Services</h3>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 mb-3 text-xs text-slate-600 space-y-1">
+                <p><strong>Infrastructure &amp; OS:</strong> VM provisioning, IP assignment, Linux/Windows setup, RBAC hardening, health and capacity monitoring, and 24/7 troubleshooting with root cause analysis.</p>
+                <p><strong>Network &amp; Security:</strong> NGFW/WAF policy setup, load balancer and VPN setup, ACL segmentation, continuous security monitoring, rule optimization, configuration backups, and incident response.</p>
+                <p><strong>Database:</strong> HA deployment, replication and failover, backup integration, RBAC, patching, and performance tuning. The vendor support tier can be selected below.</p>
+              </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <label class="flex items-center gap-2.5 p-3 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50">
                   <input type="checkbox" name="ms_items[]" value="24/7 OS & Infrastructure Administration" class="ms-check w-4 h-4 accent-red-600" />
@@ -764,6 +827,13 @@
                   <span class="font-semibold text-slate-800">Application Performance Monitoring (APM)</span>
                 </label>
               </div>
+              <fieldset class="mt-3 border border-slate-200 rounded-xl p-3.5">
+                <legend class="text-xs font-bold text-slate-700 px-1">Database Vendor Support Tier</legend>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <label class="flex items-start gap-2 p-2 rounded-lg border border-slate-200 cursor-pointer"><input type="radio" name="dbSupportTier" value="With Vendor Support (24/7 Vendor Escalation + Guaranteed SLA + Formal RCA)" checked class="mt-0.5 accent-red-600" /><span><strong>With vendor support</strong><br />24/7 vendor escalation, guaranteed SLA response, and formal RCA.</span></label>
+                  <label class="flex items-start gap-2 p-2 rounded-lg border border-slate-200 cursor-pointer"><input type="radio" name="dbSupportTier" value="Without Vendor Support (24/7 Internal/Community Support + Best-Effort RCA)" class="mt-0.5 accent-red-600" /><span><strong>Without vendor support</strong><br />24/7 internal or community support with best-effort RCA.</span></label>
+                </div>
+              </fieldset>
             </div>
 
             <div>
@@ -1160,12 +1230,19 @@
 
     function resetForm() {
       document.getElementById('vdcForm').reset();
+      updateDiagramFileName();
       document.getElementById('vmRowsContainer').innerHTML = '';
       vmRowCount = 0;
       addVmRow();
       ['ocpRequired', 'backupRequired', 'internetReq', 'vpnReq', 'wanReq'].forEach(id => setToggle(id, 'No'));
       recalculateTotals();
       goToStep(1, true);
+    }
+
+    function updateDiagramFileName() {
+      const input = document.getElementById('solutionDiagram');
+      const label = document.getElementById('solutionDiagramName');
+      if (input && label) label.textContent = input.files && input.files.length ? `Selected: ${input.files[0].name}` : 'PNG, JPG, PDF, or VSDX. The selected filename will be included in the PDF summary.';
     }
 
     // Generate Clean A4 PDF (Omitting Empty Inputs)
@@ -1177,6 +1254,7 @@
       const projectName = document.getElementById('projectName').value.trim();
       const goLive = document.getElementById('goLive').value.trim();
       const projectOverview = document.getElementById('projectOverview').value.trim();
+      const diagram = document.getElementById('solutionDiagram').files[0];
 
       let html = `
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #dc2626; padding-bottom:10px; margin-bottom:14px;">
@@ -1200,6 +1278,7 @@
       if (projectName) clientRows += `<tr><td style="font-weight:700;">Project / Workload Name</td><td>${projectName}</td></tr>`;
       if (goLive) clientRows += `<tr><td style="font-weight:700;">Target Go-Live Timeline</td><td>${goLive}</td></tr>`;
       if (projectOverview) clientRows += `<tr><td style="font-weight:700;">Project Overview</td><td>${projectOverview}</td></tr>`;
+      if (diagram) clientRows += `<tr><td style="font-weight:700;">Solution Diagram Attachment</td><td>${diagram.name} (selected locally; attach separately when sending)</td></tr>`;
 
       if (clientRows) {
         html += `<div class="pdf-section-title">1. Client &amp; Project Overview</div><table class="pdf-table"><tbody>${clientRows}</tbody></table>`;
@@ -1269,6 +1348,7 @@
       const s3Cap = parseFloat(document.getElementById('s3Capacity').value) || 0;
       const s3Tier = document.getElementById('s3Tier').value.trim();
       const s3Notes = document.getElementById('s3Notes').value.trim();
+      const s3AccessMethod = document.getElementById('s3AccessMethod').value.trim();
       if (s3Cap > 0) {
         html += `
           <div class="pdf-section-title">Object Storage (S3)</div>
@@ -1276,6 +1356,7 @@
             <tbody>
               <tr><td style="width:32%; font-weight:700;">S3 Capacity</td><td>${s3Cap} TB</td></tr>
               ${s3Tier ? `<tr><td style="font-weight:700;">Storage Tier</td><td>${s3Tier}</td></tr>` : ''}
+              ${s3AccessMethod ? `<tr><td style="font-weight:700;">Access Method</td><td>${s3AccessMethod}</td></tr>` : ''}
               ${s3Notes ? `<tr><td style="font-weight:700;">Notes</td><td>${s3Notes}</td></tr>` : ''}
             </tbody>
           </table>
@@ -1289,12 +1370,24 @@
         const r = document.getElementById('ocpRam').value;
         const st = document.getElementById('ocpStorage').value;
         const n = document.getElementById('ocpNotes').value.trim();
+        const master = document.getElementById('ocpMasterSizing').value.trim();
+        const infra = document.getElementById('ocpInfraSizing').value.trim();
+        const management = document.getElementById('ocpManagement').value.trim();
+        const cicd = document.getElementById('ocpCicd').value.trim();
+        const security = document.getElementById('ocpSecurity').value.trim();
+        const sds = document.getElementById('ocpSds').value.trim();
         let ocpRows = '';
         if (w) ocpRows += `<tr><td style="width:32%; font-weight:700;">Worker Nodes Count</td><td>${w} Nodes</td></tr>`;
         if (c) ocpRows += `<tr><td style="font-weight:700;">vCPU per Worker</td><td>${c} vCPU</td></tr>`;
         if (r) ocpRows += `<tr><td style="font-weight:700;">RAM per Worker</td><td>${r} GB</td></tr>`;
         if (st) ocpRows += `<tr><td style="font-weight:700;">Persistent Storage</td><td>${st} TB</td></tr>`;
         if (n) ocpRows += `<tr><td style="font-weight:700;">OpenShift Notes</td><td>${n}</td></tr>`;
+        if (master) ocpRows += `<tr><td style="font-weight:700;">Master Node Sizing (QTY / vCPU / RAM GB / Disk GB)</td><td>${master}</td></tr>`;
+        if (infra) ocpRows += `<tr><td style="font-weight:700;">Infrastructure Node Sizing (QTY / vCPU / RAM GB / Disk GB)</td><td>${infra}</td></tr>`;
+        if (management) ocpRows += `<tr><td style="font-weight:700;">Platform Management Responsibility</td><td>${management}</td></tr>`;
+        if (cicd) ocpRows += `<tr><td style="font-weight:700;">Application Deployment &amp; CI/CD</td><td>${cicd}</td></tr>`;
+        if (security) ocpRows += `<tr><td style="font-weight:700;">Container Security</td><td>${security}</td></tr>`;
+        if (sds) ocpRows += `<tr><td style="font-weight:700;">Software-Defined Storage Needs</td><td>${sds}</td></tr>`;
         if (ocpRows) {
           html += `<div class="pdf-section-title">3. Red Hat OpenShift Container Platform</div><table class="pdf-table"><tbody>${ocpRows}</tbody></table>`;
         }
@@ -1305,10 +1398,16 @@
         const bCap = document.getElementById('backupCapacity').value;
         const bRet = document.getElementById('backupRetention').value;
         const bRpo = document.getElementById('drRpo').value.trim();
+        const bGrowth = document.getElementById('backupGrowth').value.trim();
+        const bCustom = document.getElementById('backupCustomPolicy').value.trim();
+        const bInitial = document.getElementById('backupInitialGb').value;
         let bRows = '';
         if (bCap) bRows += `<tr><td style="width:32%; font-weight:700;">Backup Capacity</td><td>${bCap} TB</td></tr>`;
+        if (bInitial) bRows += `<tr><td style="font-weight:700;">Initial Backup Data</td><td>${bInitial} GB</td></tr>`;
         if (bRet) bRows += `<tr><td style="font-weight:700;">Retention Policy</td><td>${bRet}</td></tr>`;
         if (bRpo) bRows += `<tr><td style="font-weight:700;">DR RPO / RTO</td><td>${bRpo}</td></tr>`;
+        if (bGrowth) bRows += `<tr><td style="font-weight:700;">Expected Annual Data Growth</td><td>${bGrowth}</td></tr>`;
+        if (bCustom) bRows += `<tr><td style="font-weight:700;">Custom Retention Details</td><td>${bCustom}</td></tr>`;
         if (bRows) {
           html += `<div class="pdf-section-title">Managed Backup &amp; Disaster Recovery</div><table class="pdf-table"><tbody>${bRows}</tbody></table>`;
         }
@@ -1349,10 +1448,12 @@
       // Managed Services (Only checked items)
       const checkedMs = Array.from(document.querySelectorAll('.ms-check:checked')).map(el => el.value);
       if (checkedMs.length > 0) {
+        const dbTier = document.querySelector('input[name="dbSupportTier"]:checked')?.value;
         html += `
           <div class="pdf-section-title">5. 24/7 Managed Services</div>
           <table class="pdf-table"><tbody>
             ${checkedMs.map(m => `<tr><td>&#10003; ${m}</td></tr>`).join('')}
+            ${checkedMs.includes('Managed Database Administration (DBA)') && dbTier ? `<tr><td style="font-weight:700;">Database Vendor Support Tier</td><td>${dbTier}</td></tr>` : ''}
           </tbody></table>
         `;
       }
