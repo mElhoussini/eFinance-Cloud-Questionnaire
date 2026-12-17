@@ -2541,6 +2541,7 @@
       const projectOverview = document.getElementById("projectOverview").value.trim();
       const dbRequirements = getDatabaseRequirements();
 
+      const drSelected = document.getElementById("toggleDr").checked;
       const pdfReference = getPendingSubmissionReference() || "Assigned on submission";
       const pdfTimestamp = getCairoTimestamp();
       let html =
@@ -2577,7 +2578,7 @@
       }
 
       // Main Site, optional DR Site, and consolidated infrastructure totals.
-      const mainTotals = getVmTotals("vmRowsContainer"), drTotals = getVmTotals("drVmRowsContainer"), drSelected = document.getElementById("toggleDr").checked;
+      const mainTotals = getVmTotals("vmRowsContainer"), drTotals = getVmTotals("drVmRowsContainer");
       function vmTableRows(containerId) { return Array.from(document.querySelectorAll("#"+containerId+" .vm-row")).map(function(row) {
         const role=row.querySelector(".vm-role").value.trim(), qty=Number(row.querySelector(".vm-qty").value)||0; if(!role&&!qty) return "";
         return "<tr><td>"+escapeHtml(row.querySelector(".vm-env").value)+"</td><td>"+escapeHtml(role||"-")+"</td><td>"+escapeHtml(row.querySelector(".vm-os").value)+"</td><td>"+qty+"</td><td>"+(Number(row.querySelector(".vm-cpu").value)||0)+"</td><td>"+(Number(row.querySelector(".vm-ram").value)||0)+" GB</td><td>"+formatTb(row.querySelector(".vm-disk").value)+" TB</td></tr>";
