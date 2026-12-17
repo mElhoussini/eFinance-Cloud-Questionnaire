@@ -1912,15 +1912,19 @@
         if (missing.length) problems.push("VM #" + (index + 1) + ": " + missing.join(", ")); else complete++;
       });
       const siteLabel = containerId === "drVmRowsContainer" ? "DR Site" : "Main Site";
-      if (problems.length) { if (showErrors) showAlert("<strong>Incomplete " + siteLabel + " VM sizing:</strong> " + problems.join("; ")); return false; }
-      if (!complete) { if (showErrors) showAlert("<strong>Required:</strong> Add at least one complete " + siteLabel + " VM specification."); return false; }
+      const drHint = containerId === "drVmRowsContainer" ? " <em>Fill in the DR VM below, or switch “Do you require a DR site?” to NO.</em>" : "";
+      if (problems.length) { if (showErrors) showAlert("<strong>Incomplete " + siteLabel + " VM sizing:</strong> " + problems.join("; ") + drHint); return false; }
+      if (!complete) { if (showErrors) showAlert("<strong>Required:</strong> Add at least one complete " + siteLabel + " VM specification." + drHint); return false; }
       return true;
     }
 
     function validateStep2(showErrors) {
       const mainValid = validateVmContainer("vmRowsContainer", showErrors);
       const drValid = !document.getElementById("toggleDr").checked || validateVmContainer("drVmRowsContainer", showErrors);
-      if (!mainValid || !drValid) return false;
+      if (!mainValid || !drValid) {
+        if (showErrors && mainValid && !drValid) { const dr = document.getElementById("drVmSection"); if (dr) setTimeout(function() { dr.scrollIntoView({ behavior: "smooth", block: "center" }); }, 150); }
+        return false;
+      }
       hideAlert(); return true;
     }
     function validateStep4(showErrors) {
@@ -2717,9 +2721,9 @@
     }
 
     document.getElementById("vdcForm").addEventListener("submit", async function(e) {
-      if (!validateStep1(true)) { e.preventDefault(); goToStep(1, false); return; }
-      if (!validateStep2(true)) { e.preventDefault(); goToStep(2, false); return; }
-      if (!validateStep4(true)) { e.preventDefault(); goToStep(4, false); return; }
+      if (!validateStep1(true)) { e.preventDefault(); goToStep(1, false); validateStep1(true); return; }
+      if (!validateStep2(true)) { e.preventDefault(); goToStep(2, false); validateStep2(true); return; }
+      if (!validateStep4(true)) { e.preventDefault(); goToStep(4, false); validateStep4(true); return; }
       e.preventDefault();
       if (inFlightSubmission) { e.preventDefault(); return; }
       inFlightSubmission = true;
