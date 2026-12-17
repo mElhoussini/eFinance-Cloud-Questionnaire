@@ -2875,7 +2875,26 @@
         Array.from(this.elements).forEach(function(control) {
           if (control.name && !emailFieldNames.has(control.name)) control.disabled = true;
         });
-        HTMLFormElement.prototype.submit.call(this);
+        // Send via FormSubmit's AJAX endpoint so the real server answer (success / error reason) is shown on this page.
+        const formData = new FormData(this);
+        formData.delete("_next");
+        const controls = Array.from(this.elements).filter(function(control) { return control.disabled && control.name && !emailFieldNames.has(control.name); });
+        controls.forEach(function(control) { control.disabled = false; });
+        let response, result = null;
+        try {
+          response = await fetch("https://formsubmit.co/ajax/" + TARGET_EMAIL, { method: "POST", body: formData, headers: { "Accept": "application/json" } });
+          try { result = await response.json(); } catch (parseError) { result = null; }
+        } catch (networkError) {
+          throw new Error("Could not reach the email service (" + (networkError.message || "network error") + "). Check your connection and try again.");
+        }
+        const ok = response.ok && result && (result.success === true || result.success === "true");
+        if (!ok) throw new Error("The email service did not accept the submission" + (result && result.message ? ": " + String(result.message).replace(/\.+$/, "") : " (HTTP " + response.status + ")") + ".");
+        try { localStorage.removeItem("efinancePendingSrt"); } catch (storageError) {}
+        pendingReference = "";
+        inFlightSubmission = false;
+        if (submitButton) { submitButton.disabled = false; submitButton.textContent = originalButtonText; }
+        document.getElementById("toastContainer").innerHTML = "<div role=\"status\" class=\"pointer-events-auto rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 shadow-lg\"><strong>Submission sent successfully.</strong> Your reference is " + escapeHtml(reference) + ". Please keep it for follow-up.</div>";
+        window.scrollTo({ top: 0, behavior: "smooth" });
       } catch (error) {
         inFlightSubmission = false;
         closePdfPreview();
