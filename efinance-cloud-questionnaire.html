@@ -1949,14 +1949,38 @@
     function validateStep2(showErrors) {
       const mainValid = validateVmContainer("vmRowsContainer", showErrors);
       const drValid = !document.getElementById("toggleDr").checked || validateVmContainer("drVmRowsContainer", showErrors);
-      const containerValid = validateContainerEnvironments(showErrors && mainValid && drValid);
-      if (!mainValid || !drValid || !containerValid) {
-        if (showErrors && mainValid && drValid && !containerValid) { const cs = document.getElementById("containerEnvironmentRows"); if (cs) setTimeout(function() { cs.scrollIntoView({ behavior: "smooth", block: "center" }); }, 150); }
+      if (!mainValid || !drValid) {
         if (showErrors && mainValid && !drValid) { const dr = document.getElementById("drVmSection"); if (dr) setTimeout(function() { dr.scrollIntoView({ behavior: "smooth", block: "center" }); }, 150); }
         return false;
       }
       hideAlert(); return true;
     }
+    function validateStep3(showErrors) {
+      const ok = validateContainerEnvironments(showErrors);
+      if (!ok) { if (showErrors) { const cs = document.getElementById("containerEnvironmentRows"); if (cs) setTimeout(function() { cs.scrollIntoView({ behavior: "smooth", block: "center" }); }, 150); } return false; }
+      hideAlert(); return true;
+    }
+    function validateSecurityComponents(showErrors) {
+      const defs = [["secFeFw", "feFwQty", "Frontend Firewall"], ["secBeFw", "beFwQty", "Backend Firewall"], ["secWaf", "wafQty", "WAF"]];
+      const problems = []; let valid = 0;
+      defs.forEach(function(d) {
+        const qty = document.getElementById(d[1]);
+        qty.classList.remove("input-error");
+        if (!document.getElementById(d[0]).checked) return;
+        if (Number(qty.value) >= 1) valid++; else { qty.classList.add("input-error"); problems.push(d[2] + " QTY must be at least 1"); }
+      });
+      if (!valid && !problems.length) problems.push("Select at least one security component (Frontend Firewall, Backend Firewall or WAF) with QTY of 1 or more");
+      if (problems.length) {
+        if (showErrors) {
+          showAlert("<strong>Security Components required:</strong> " + problems.join("; ") + ".");
+          const bad = document.querySelector("#feFwQty.input-error, #beFwQty.input-error, #wafQty.input-error") || document.getElementById("secFeFw");
+          if (bad) setTimeout(function() { bad.scrollIntoView({ behavior: "smooth", block: "center" }); }, 150);
+        }
+        return false;
+      }
+      return true;
+    }
+
     function validateStep4(showErrors) {
       const requirements = [
         { toggle: "toggleWan", fields: [{ id: "wanBandwidth", label: "WAN Bandwidth (Mbps)" }] },
@@ -2007,6 +2031,7 @@
         }
         return false;
       }
+      if (!validateSecurityComponents(showErrors)) return false;
       hideAlert();
       return true;
     }
@@ -2014,6 +2039,7 @@
     function attemptJumpToStep(target) {
       if (target > 1 && !validateStep1(true)) { goToStep(1, false); validateStep1(true); return; }
       if (target > 2 && !validateStep2(true)) { goToStep(2, false); validateStep2(true); return; }
+      if (target > 3 && !validateStep3(true)) { goToStep(3, false); validateStep3(true); return; }
       if (target > 4 && !validateStep4(true)) { goToStep(4, false); validateStep4(true); return; }
       goToStep(target, true);
     }
@@ -2021,6 +2047,7 @@
     function nextStep(curr) {
       if (curr === 1 && !validateStep1(true)) return;
       if (curr === 2 && !validateStep2(true)) return;
+      if (curr === 3 && !validateStep3(true)) return;
       if (curr === 4 && !validateStep4(true)) return;
       goToStep(curr + 1, true);
     }
@@ -2754,6 +2781,7 @@
     document.getElementById("vdcForm").addEventListener("submit", async function(e) {
       if (!validateStep1(true)) { e.preventDefault(); goToStep(1, false); validateStep1(true); return; }
       if (!validateStep2(true)) { e.preventDefault(); goToStep(2, false); validateStep2(true); return; }
+      if (!validateStep3(true)) { e.preventDefault(); goToStep(3, false); validateStep3(true); return; }
       if (!validateStep4(true)) { e.preventDefault(); goToStep(4, false); validateStep4(true); return; }
       e.preventDefault();
       if (inFlightSubmission) { e.preventDefault(); return; }
