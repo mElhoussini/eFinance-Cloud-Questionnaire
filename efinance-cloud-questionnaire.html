@@ -2880,12 +2880,27 @@
         formData.delete("_next");
         const controls = Array.from(this.elements).filter(function(control) { return control.disabled && control.name && !emailFieldNames.has(control.name); });
         controls.forEach(function(control) { control.disabled = false; });
-        let response, result = null;
+        let response, result = null, sentWithoutFiles = false;
+        const postToService = async function(body) {
+          const res = await fetch("https://formsubmit.co/ajax/" + TARGET_EMAIL, { method: "POST", body: body, headers: { "Accept": "application/json" } });
+          let json = null;
+          try { json = await res.json(); } catch (parseError) { json = null; }
+          return { res: res, json: json };
+        };
         try {
-          response = await fetch("https://formsubmit.co/ajax/" + TARGET_EMAIL, { method: "POST", body: formData, headers: { "Accept": "application/json" } });
-          try { result = await response.json(); } catch (parseError) { result = null; }
+          const first = await postToService(formData);
+          response = first.res; result = first.json;
         } catch (networkError) {
-          throw new Error("Could not reach the email service (" + (networkError.message || "network error") + "). Check your connection and try again.");
+          // The service (or the network) refused the full request. Retry once without file attachments to tell which part fails.
+          const sizeMb = ((pdfBlob.size + (diagram ? diagram.size : 0)) / 1048576).toFixed(1);
+          const textOnly = new FormData();
+          formData.forEach(function(value, key) { if (!(value instanceof File)) textOnly.append(key, value); });
+          try {
+            const second = await postToService(textOnly);
+            response = second.res; result = second.json; sentWithoutFiles = true;
+          } catch (secondError) {
+            throw new Error("Could not reach the email service (" + (networkError.message || "network error") + "; attachments " + sizeMb + " MB; retry without attachments also failed). Check your connection, any content blocker / VPN, and that the form is activated.");
+          }
         }
         const ok = response.ok && result && (result.success === true || result.success === "true");
         if (!ok) throw new Error("The email service did not accept the submission" + (result && result.message ? ": " + String(result.message).replace(/\.+$/, "") : " (HTTP " + response.status + ")") + ".");
@@ -2893,7 +2908,7 @@
         pendingReference = "";
         inFlightSubmission = false;
         if (submitButton) { submitButton.disabled = false; submitButton.textContent = originalButtonText; }
-        document.getElementById("toastContainer").innerHTML = "<div role=\"status\" class=\"pointer-events-auto rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 shadow-lg\"><strong>Submission sent successfully.</strong> Your reference is " + escapeHtml(reference) + ". Please keep it for follow-up.</div>";
+        document.getElementById("toastContainer").innerHTML = "<div role=\"status\" class=\"pointer-events-auto rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 shadow-lg\"><strong>Submission sent" + (sentWithoutFiles ? " WITHOUT the PDF/diagram attachments (the email service rejected the files)" : " successfully") + ".</strong> Your reference is " + escapeHtml(reference) + ". Please keep it for follow-up.</div>";
         window.scrollTo({ top: 0, behavior: "smooth" });
       } catch (error) {
         inFlightSubmission = false;
