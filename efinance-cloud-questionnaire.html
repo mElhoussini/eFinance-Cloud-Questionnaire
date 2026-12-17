@@ -480,7 +480,7 @@
           <!-- Database Technology and License Model -->
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
             <div class="p-5 border-b border-slate-100">
-              <h3 class="text-sm sm:text-base font-extrabold text-[#0b2249]">Database Requirements</h3>
+              <h3 class="text-sm sm:text-base font-extrabold text-[#0b2249]">Database Requirements <span class="text-red-600">*</span></h3>
               <p class="text-xs text-slate-500 mt-0.5">eFinance provides database subscriptions for PostgreSQL (EDB) and MongoDB only. Subscriptions and support contracts for all other databases are the customer’s responsibility under BYOL.</p>
             </div>
             <div class="p-5 bg-slate-50/70 space-y-4">
@@ -1946,9 +1946,33 @@
       return true;
     }
 
+    function validateDatabaseRequirements(showErrors) {
+      const rows = Array.from(document.querySelectorAll(".db-row"));
+      const problems = []; let valid = 0;
+      rows.forEach(function(row, i) {
+        const sel = row.querySelector(".db-technology"), other = row.querySelector(".db-other-technology");
+        sel.classList.remove("input-error"); other.classList.remove("input-error");
+        if (!sel.value) return;
+        if (sel.value === "Other Database (BYOL)" && !other.value.trim()) { other.classList.add("input-error"); problems.push("Database #" + (i + 1) + ": enter the database name"); }
+        else valid++;
+      });
+      if (!valid && !problems.length) { if (rows[0]) rows[0].querySelector(".db-technology").classList.add("input-error"); problems.push("Select at least one Database Technology"); }
+      if (problems.length) {
+        if (showErrors) {
+          showAlert("<strong>Database Requirements:</strong> " + problems.join("; ") + ".");
+          const el = document.getElementById("dbRowsContainer");
+          if (el) setTimeout(function() { el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 150);
+        }
+        return false;
+      }
+      return true;
+    }
+
     function validateStep2(showErrors) {
       const mainValid = validateVmContainer("vmRowsContainer", showErrors);
       const drValid = !document.getElementById("toggleDr").checked || validateVmContainer("drVmRowsContainer", showErrors);
+      const dbValid = validateDatabaseRequirements(showErrors && mainValid && drValid);
+      if (!dbValid) return false;
       if (!mainValid || !drValid) {
         if (showErrors && mainValid && !drValid) { const dr = document.getElementById("drVmSection"); if (dr) setTimeout(function() { dr.scrollIntoView({ behavior: "smooth", block: "center" }); }, 150); }
         return false;
