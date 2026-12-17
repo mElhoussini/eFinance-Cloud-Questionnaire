@@ -1918,10 +1918,40 @@
       return true;
     }
 
+    function validateContainerEnvironments(showErrors) {
+      const rows = Array.from(document.querySelectorAll(".container-env-row"));
+      const on = document.getElementById("toggleContainer").checked;
+      const problems = [];
+      rows.forEach(function(row, index) {
+        const fields = [
+          [".container-environment", "Environment", false], [".container-technology", "Container Technology", false],
+          [".container-workers", "Worker Nodes", true], [".container-cpu", "vCPU per Node", true],
+          [".container-ram", "RAM per Node", true], [".container-disk", "Storage (TB)", true]
+        ];
+        const missing = [];
+        fields.forEach(function(f) {
+          const el = row.querySelector(f[0]);
+          el.classList.remove("input-error");
+          if (!on) return;
+          const ok = f[2] ? (el.value.trim() !== "" && Number(el.value) > 0) : el.value !== "";
+          if (!ok) { el.classList.add("input-error"); missing.push(f[1]); }
+        });
+        if (missing.length) problems.push("Environment " + (index + 1) + ": " + missing.join(", "));
+      });
+      if (on && !rows.length) problems.push("Add at least one environment");
+      if (problems.length) {
+        if (showErrors) showAlert("<strong>Containerization Platform is set to YES but incomplete:</strong> " + problems.join("; ") + ". <em>Fill in the values, or switch it to NO.</em>");
+        return false;
+      }
+      return true;
+    }
+
     function validateStep2(showErrors) {
       const mainValid = validateVmContainer("vmRowsContainer", showErrors);
       const drValid = !document.getElementById("toggleDr").checked || validateVmContainer("drVmRowsContainer", showErrors);
-      if (!mainValid || !drValid) {
+      const containerValid = validateContainerEnvironments(showErrors && mainValid && drValid);
+      if (!mainValid || !drValid || !containerValid) {
+        if (showErrors && mainValid && drValid && !containerValid) { const cs = document.getElementById("containerEnvironmentRows"); if (cs) setTimeout(function() { cs.scrollIntoView({ behavior: "smooth", block: "center" }); }, 150); }
         if (showErrors && mainValid && !drValid) { const dr = document.getElementById("drVmSection"); if (dr) setTimeout(function() { dr.scrollIntoView({ behavior: "smooth", block: "center" }); }, 150); }
         return false;
       }
@@ -1982,9 +2012,9 @@
     }
 
     function attemptJumpToStep(target) {
-      if (target > 1 && !validateStep1(true)) { goToStep(1, false); return; }
-      if (target > 2 && !validateStep2(true)) { goToStep(2, false); return; }
-      if (target > 4 && !validateStep4(true)) { goToStep(4, false); return; }
+      if (target > 1 && !validateStep1(true)) { goToStep(1, false); validateStep1(true); return; }
+      if (target > 2 && !validateStep2(true)) { goToStep(2, false); validateStep2(true); return; }
+      if (target > 4 && !validateStep4(true)) { goToStep(4, false); validateStep4(true); return; }
       goToStep(target, true);
     }
 
