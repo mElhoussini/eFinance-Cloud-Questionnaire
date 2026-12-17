@@ -341,7 +341,7 @@
     </div>
 
     <!-- Main Form Grid + Live Summary Sidebar -->
-    <form id="vdcForm" action="https://formsubmit.co/cloud-tech-sales@efinance.com.eg" method="POST" enctype="multipart/form-data" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1 items-start">
+    <form id="vdcForm" action="https://formsubmit.co/cloud-tech-sales%40efinance.com.eg" method="POST" enctype="multipart/form-data" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1 items-start">
       <!-- FormSubmit Hidden Fields -->
       <input type="hidden" name="_subject" id="formSubject" value="eFinance Cloud — VDC Sizing Questionnaire Submission" />
       <input type="hidden" name="_template" value="table" />
@@ -2915,7 +2915,7 @@
         controls.forEach(function(control) { control.disabled = false; });
         let response, result = null;
         try {
-          response = await fetch("https://formsubmit.co/ajax/" + TARGET_EMAIL, { method: "POST", body: formData, headers: { "Accept": "application/json" } });
+          response = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(TARGET_EMAIL), { method: "POST", body: formData, headers: { "Accept": "application/json" } });
           try { result = await response.json(); } catch (parseError) { result = null; }
         } catch (networkError) {
           // This browser could not read the AJAX answer (blocked or no CORS headers). Fall back to a normal form POST;
