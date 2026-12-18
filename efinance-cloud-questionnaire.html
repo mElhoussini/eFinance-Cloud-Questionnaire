@@ -1102,7 +1102,7 @@
                   </div>
                   <div class="pt-2">
                     <label for="dbSupportSla" class="block text-xs font-bold text-slate-700 mb-1.5">Database Vendor Support &amp; SLA <span id="dbSupportReq" class="text-red-600 hidden">*</span> <span id="dbSupportHint" class="text-slate-400 font-medium">(required only if Database managed services is selected)</span></label>
-                    <select id="dbSupportSla" name="Database_Support_SLA" onchange="this.classList.remove('input-error'); saveDraft()" class="w-full sm:max-w-md rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500">
+                    <select id="dbSupportSla" name="Database_Support_SLA" onchange="this.classList.remove('input-error'); dbSupportChosen(this)" class="w-full sm:max-w-md rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500">
                       <option value="">Select support model...</option>
                       <option value="With Vendor Support">With Vendor Support — 24/7 vendor support; guaranteed response times under the SLA</option>
                       <option value="Without Vendor Support">Without Vendor Support — 24/7 community or internal support; RCA and reports best-effort</option>
@@ -2215,6 +2215,16 @@
     function dbSupportRequired() {
       return document.getElementById("msDatabase").checked ||
         Array.from(document.querySelectorAll(".ms-check:checked")).some(function(cb) { return /^Database\s—/.test(cb.value); });
+    }
+    // Choosing a support model means the customer wants Database managed services: tick it automatically.
+    function dbSupportChosen(sel) {
+      const ms = document.getElementById("msDatabase");
+      if (sel.value && !ms.checked) {
+        ms.checked = true;
+        toggleManagedDomain("database", ms);
+        refreshDbSupportRequired();
+      }
+      saveDraft();
     }
     function refreshDbSupportRequired() {
       const need = dbSupportRequired();
