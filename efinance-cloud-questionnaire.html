@@ -1104,7 +1104,7 @@
                     </label>
                   </div>
                   <div class="pt-2">
-                    <label for="dbSupportSla" class="block text-xs font-bold text-slate-700 mb-1.5">Database Vendor Support &amp; SLA <span class="text-red-600">*</span></label>
+                    <label for="dbSupportSla" class="block text-xs font-bold text-slate-700 mb-1.5">Database Vendor Support &amp; SLA <span id="dbSupportReq" class="text-red-600 hidden">*</span> <span id="dbSupportHint" class="text-slate-400 font-medium">(required only if Database managed services is selected)</span></label>
                     <select id="dbSupportSla" name="Database_Support_SLA" onchange="this.classList.remove('input-error'); saveDraft()" class="w-full sm:max-w-md rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500">
                       <option value="">Select support model...</option>
                       <option value="With Vendor Support">With Vendor Support — 24/7 vendor support; guaranteed response times under the SLA</option>
@@ -2119,13 +2119,28 @@
       }
       hideAlert(); return true;
     }
+    function dbSupportRequired() {
+      return document.getElementById("msDatabase").checked ||
+        Array.from(document.querySelectorAll(".ms-check:checked")).some(function(cb) { return /^Database\s—/.test(cb.value); });
+    }
+    function refreshDbSupportRequired() {
+      const need = dbSupportRequired();
+      document.getElementById("dbSupportReq").classList.toggle("hidden", !need);
+      document.getElementById("dbSupportHint").classList.toggle("hidden", need);
+      if (!need) document.getElementById("dbSupportSla").classList.remove("input-error");
+    }
+    document.addEventListener("change", function(event) {
+      if (event.target && event.target.matches && event.target.matches("#msDatabase, .ms-check")) refreshDbSupportRequired();
+    });
     function validateStep5(showErrors) {
       const sel = document.getElementById("dbSupportSla");
+      // The support model only applies when the Database managed service is selected.
+      if (!dbSupportRequired()) { sel.classList.remove("input-error"); hideAlert(); return true; }
       const ok = sel.value !== "";
       sel.classList.toggle("input-error", !ok);
       if (!ok) {
         if (showErrors) {
-          showAlert("<strong>Required:</strong> Select a Database Vendor Support &amp; SLA model (With Vendor Support or Without Vendor Support).");
+          showAlert("<strong>Required:</strong> Database managed services is selected, so choose a Database Vendor Support &amp; SLA model (With Vendor Support or Without Vendor Support).");
           setTimeout(function() { sel.scrollIntoView({ behavior: "smooth", block: "center" }); }, 150);
         }
         return false;
@@ -3213,6 +3228,7 @@
       renderStepper();
       initializeManagedServiceOptions();
       restoreDraft();
+      refreshDbSupportRequired();
       recalculateTotals();
     });
   </script>
