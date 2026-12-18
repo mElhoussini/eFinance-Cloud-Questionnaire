@@ -486,7 +486,7 @@
                   <button type="button" id="drVmModeUploadBtn" onclick="setVmMode('dr','upload')" class="px-4 py-3 rounded-xl border text-sm font-bold text-left transition">2. Upload a sizing document (bulk)</button>
                   <button type="button" id="drVmModeReplicaBtn" onclick="setVmMode('dr','replica')" class="px-4 py-3 rounded-xl border text-sm font-bold text-left transition">3. Replicate the Main Site (same configuration)</button>
                 </div>
-                <div id="drVmManual" class="space-y-4"><div id="drReplicaNote" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">The DR Site will use <strong>exactly the same VM configuration as the Main Site</strong>. Any change you make in the Main Site is copied here automatically. To adjust the DR VMs separately, switch to <em>Enter VMs one by one</em> (the copied VMs stay as a starting point).</div><div id="drReplicaScopeWrap" class="hidden"><label for="drReplicaScope" class="block text-xs font-bold text-slate-700 mb-1.5">What do you want to replicate? <span class="text-red-600">*</span></label><select id="drReplicaScope" onchange="clearFieldError(this); syncDrReplica(true); recalculateTotals(); saveDraft()" class="w-full sm:max-w-md rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500"><option value="production" selected>Production environment only</option><option value="all">All environments</option></select></div><div id="drVmRowsContainer" data-vm-site="DR Site" class="space-y-4"></div><div id="drVmLiveTotals" class="text-xs font-semibold text-slate-600 bg-slate-100 rounded-lg px-3 py-2">DR Site totals: 0 VMs · 0 vCPU · 0 GB RAM · 0 TB storage</div><div id="drAddVmWrap" class="flex justify-end"><button type="button" onclick="addVmRow(null, 'drVmRowsContainer')" class="px-5 py-3 bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold rounded-xl shadow-sm transition">+ Add DR Site VM</button></div></div>
+                <div id="drVmManual" class="space-y-4"><div id="drReplicaNote" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">The DR Site will use <strong>exactly the same VM configuration as the Main Site</strong>. Any change you make in the Main Site is copied here automatically. To adjust the DR VMs separately, switch to <em>Enter VMs one by one</em> (the copied VMs stay as a starting point).</div><div id="drReplicaScopeWrap" class="hidden"><div class="block text-xs font-bold text-slate-700 mb-1.5">Which Main Site environments do you want to replicate? <span class="text-red-600">*</span></div><div id="drReplicaEnvList" class="flex flex-wrap gap-2"></div></div><div id="drVmRowsContainer" data-vm-site="DR Site" class="space-y-4"></div><div id="drVmLiveTotals" class="text-xs font-semibold text-slate-600 bg-slate-100 rounded-lg px-3 py-2">DR Site totals: 0 VMs · 0 vCPU · 0 GB RAM · 0 TB storage</div><div id="drAddVmWrap" class="flex justify-end"><button type="button" onclick="addVmRow(null, 'drVmRowsContainer')" class="px-5 py-3 bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold rounded-xl shadow-sm transition">+ Add DR Site VM</button></div></div>
                 <div id="drVmUpload" class="hidden space-y-3">
                   <label id="drVmDocDropzone" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-xl p-5 cursor-pointer bg-slate-50 hover:bg-emerald-50/20 transition">
                     <svg class="w-7 h-7 text-[#0b2249] mb-1.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" /></svg>
@@ -1413,15 +1413,41 @@
       return used.length ? used : [["", "", "", "", "", "", "", 1]];
     }
     // Rows of the Main Site that the DR replica copies, according to the chosen scope.
+    const drEnvChoice = {};
+    const DR_ENV_ORDER = ["Production", "Pre-Prod", "Dev/QC", "Test", "UAT"];
+    function drMainEnvCounts() {
+      const counts = {};
+      if (isVmUpload("main")) return counts;
+      mainVmRowsData().forEach(function(a) { if (a[0]) counts[a[0]] = (counts[a[0]] || 0) + 1; });
+      return counts;
+    }
+    function renderDrEnvList() {
+      const box = document.getElementById("drReplicaEnvList");
+      const counts = drMainEnvCounts();
+      const envs = Object.keys(counts).sort(function(x, y) { const a = DR_ENV_ORDER.indexOf(x), b = DR_ENV_ORDER.indexOf(y); return (a < 0 ? 99 : a) - (b < 0 ? 99 : b); });
+      envs.forEach(function(e) { if (!(e in drEnvChoice)) drEnvChoice[e] = (e === "Production"); });
+      const html = envs.map(function(e) {
+        return '<label class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm cursor-pointer"><input type="checkbox" class="dr-env-check h-4 w-4" data-env="' + e.replace(/"/g, "&quot;") + '"' + (drEnvChoice[e] ? " checked" : "") + ' onchange="drEnvToggle(this)"> <span>' + e.replace(/&/g, "&amp;").replace(/</g, "&lt;") + ' <span class="text-xs text-slate-500">(' + counts[e] + ' VM' + (counts[e] > 1 ? "s" : "") + ')</span></span></label>';
+      }).join("") || '<span class="text-xs text-slate-500">Select an environment for the Main Site VMs first.</span>';
+      if (box.dataset.sig !== html) { box.innerHTML = html; box.dataset.sig = html; }
+    }
+    function drEnvToggle(cb) {
+      drEnvChoice[cb.dataset.env] = cb.checked;
+      document.getElementById("drReplicaEnvList").classList.remove("input-error");
+      hideAlert(); syncDrReplica(true); recalculateTotals(); saveDraft();
+    }
+    function drChosenEnvs() {
+      return Object.keys(drMainEnvCounts()).filter(function(e) { return drEnvChoice[e]; }).sort(function(x, y) { const i = DR_ENV_ORDER.indexOf(x), j = DR_ENV_ORDER.indexOf(y); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
+    }
+    // Rows of the Main Site that the DR replica copies: only the ticked environments.
     function drReplicaRows() {
-      const scope = document.getElementById("drReplicaScope").value;
-      if (isVmUpload("main") || !scope) return [];
-      const rows = mainVmRowsData();
-      return scope === "production" ? rows.filter(function(a) { return a[0] === "Production"; }) : rows;
+      if (isVmUpload("main")) return [];
+      const chosen = drChosenEnvs();
+      return mainVmRowsData().filter(function(a) { return chosen.indexOf(a[0]) >= 0; });
     }
     function drReplicaScopeText() {
-      const scope = document.getElementById("drReplicaScope").value;
-      return scope === "production" ? "Production environment only" : (scope === "all" ? "all environments" : "scope not selected");
+      const c = drChosenEnvs();
+      return c.length ? c.join(", ") + " environment" + (c.length > 1 ? "s" : "") : "no environment selected";
     }
     function lockDrRows(lock) {
       const dr = document.getElementById("drVmRowsContainer");
@@ -1430,8 +1456,9 @@
     }
     function syncDrReplica(force) {
       if (vmInputMode.dr !== "replica") return;
+      renderDrEnvList();
       const data = drReplicaRows();
-      const sig = JSON.stringify([document.getElementById("drReplicaScope").value, data]);
+      const sig = JSON.stringify([drChosenEnvs(), data]);
       const dr = document.getElementById("drVmRowsContainer");
       if (!force && sig === drReplicaSignature && dr.querySelectorAll(".vm-row").length === data.length) return;
       drReplicaSignature = sig;
@@ -1703,7 +1730,7 @@
       document.getElementById("vdcForm").reset();
       handleDiagramSelect(document.getElementById("diagramInput"));
       syncBackupFields();
-      vmInputMode.main = "manual"; vmInputMode.dr = "manual"; applyVmModes();
+      Object.keys(drEnvChoice).forEach(function(k) { delete drEnvChoice[k]; }); vmInputMode.main = "manual"; vmInputMode.dr = "manual"; applyVmModes();
       document.getElementById("vmRowsContainer").innerHTML = "";
       document.getElementById("drVmRowsContainer").innerHTML = "";
       vmRowCount = 0;
@@ -2162,18 +2189,15 @@
     }
 
     function validateDrReplica(showErrors) {
-      const sel = document.getElementById("drReplicaScope");
-      if (isVmUpload("main")) { sel.classList.remove("input-error"); return true; }
-      if (!sel.value) {
-        sel.classList.add("input-error");
-        if (showErrors) { showAlert("<strong>DR Site — required:</strong> choose what to replicate from the Main Site (Production environment only, or All environments)."); setTimeout(function() { sel.scrollIntoView({ behavior: "smooth", block: "center" }); }, 150); }
+      const box = document.getElementById("drReplicaEnvList");
+      if (isVmUpload("main")) { box.classList.remove("input-error"); return true; }
+      renderDrEnvList();
+      if (!drChosenEnvs().length) {
+        box.classList.add("input-error");
+        if (showErrors) { showAlert("<strong>DR Site — required:</strong> tick at least one Main Site environment to replicate (fill in the Main Site VMs first if none is listed)."); setTimeout(function() { box.scrollIntoView({ behavior: "smooth", block: "center" }); }, 150); }
         return false;
       }
-      sel.classList.remove("input-error");
-      if (!drReplicaRows().some(function(a) { return String(a[3]).trim() !== "" || String(a[1]).trim() !== ""; })) {
-        if (showErrors) showAlert("<strong>DR Site:</strong> the Main Site has no " + (sel.value === "production" ? "Production " : "") + "VMs to replicate. Choose <em>All environments</em>, change the Main Site environments, or switch to <em>Enter VMs one by one</em>.");
-        return false;
-      }
+      box.classList.remove("input-error");
       return true;
     }
     function validateStep2(showErrors) {
@@ -2547,7 +2571,7 @@
           vms: vms,
           toggleDr: document.getElementById("toggleDr").checked,
           vmInputMode: { main: vmInputMode.main, dr: vmInputMode.dr },
-          drReplicaScope: document.getElementById("drReplicaScope").value,
+          drReplicaEnvs: Object.assign({}, drEnvChoice),
           toggleContainer: document.getElementById("toggleContainer").checked,
           containerEnvironments: getContainerEnvironmentSpecs(),
           backupInitialValue: document.getElementById("backupInitialValue").value,
@@ -2668,7 +2692,7 @@
         const drVms = savedVms.filter(function(vm) { return vm.site === "DR"; });
         if (mainVms.length) mainVms.forEach(function(vm) { addVmRow(vm, "vmRowsContainer"); }); else addVmRow(null, "vmRowsContainer");
         if (d.vmInputMode) { vmInputMode.main = d.vmInputMode.main === "upload" ? "upload" : "manual"; vmInputMode.dr = d.vmInputMode.dr === "upload" ? "upload" : (d.vmInputMode.dr === "replica" ? "replica" : "manual"); }
-        if (d.drReplicaScope) document.getElementById("drReplicaScope").value = d.drReplicaScope;
+        if (d.drReplicaEnvs) Object.keys(d.drReplicaEnvs).forEach(function(k) { drEnvChoice[k] = !!d.drReplicaEnvs[k]; });
         applyVmModes();
         const drOn = !!d.toggleDr || drVms.length > 0;
         document.getElementById("toggleDr").checked = drOn;
