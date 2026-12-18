@@ -573,19 +573,34 @@
                 </table>
               </div>
 
-              <!-- 3 Specific Backup Questions -->
+              <!-- 3 Specific Backup Questions (all required) -->
               <div class="space-y-4 pt-2">
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1.5">1. How much data (in GB or TB) do you need to back up at the start?</label>
-                  <input type="text" id="backupInitialData" name="Backup_Initial_Data" oninput="saveDraft()" placeholder="e.g., 5 TB" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">1. How much data do you need to back up at the start? <span class="text-red-600">*</span></label>
+                  <div class="flex gap-2">
+                    <select id="backupInitialUnit" onchange="syncBackupFields(); saveDraft()" class="w-24 shrink-0 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500"><option value="">Unit…</option><option value="GB">GB</option><option value="TB">TB</option></select>
+                    <input type="number" min="0" step="any" id="backupInitialValue" oninput="syncBackupFields(); saveDraft()" placeholder="e.g., 5" class="flex-1 min-w-0 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+                  </div>
+                  <input type="hidden" id="backupInitialData" name="Backup_Initial_Data" />
                 </div>
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1.5">2. Do you expect your data to grow over time? If yes, by how much per month or year (in GB or percentage)?</label>
-                  <input type="text" id="backupGrowthRate" name="Backup_Growth_Rate" oninput="saveDraft()" placeholder="e.g., 200 GB / month or 20% yearly" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">2. Do you expect your data to grow over time? <span class="text-red-600">*</span></label>
+                  <div class="flex gap-2 items-center">
+                    <select id="backupGrowthYn" onchange="syncBackupFields(); saveDraft()" class="w-40 shrink-0 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500"><option value="">Select…</option><option value="Yes">Yes</option><option value="No">No</option></select>
+                    <div id="backupGrowthPctWrap" class="hidden flex-1 min-w-0 flex items-center gap-2">
+                      <input type="number" min="0" step="any" id="backupGrowthPct" oninput="syncBackupFields(); saveDraft()" placeholder="Yearly growth" class="flex-1 min-w-0 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+                      <span class="text-sm font-bold text-slate-600">% / year</span>
+                    </div>
+                  </div>
+                  <input type="hidden" id="backupGrowthRate" name="Backup_Growth_Rate" />
                 </div>
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1.5">3. How often do you want to back up your data (e.g., daily, weekly), and how long should the backups be kept?</label>
-                  <input type="text" id="backupSchedule" name="Backup_Schedule_Retention" oninput="saveDraft()" placeholder="e.g., Daily, keep for 30 days (or follow default policy)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">3. How often do you want to back up your data, and how long should the backups be kept? <span class="text-red-600">*</span></label>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <select id="backupFreq" onchange="syncBackupFields(); saveDraft()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500"><option value="">Backup frequency…</option><option value="Daily">Daily</option><option value="Weekly">Weekly</option></select>
+                    <select id="backupRetention" onchange="syncBackupFields(); saveDraft()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500"><option value="">Retention period…</option><option value="7 days">7 days</option><option value="15 days">15 days</option><option value="30 days">30 days</option></select>
+                  </div>
+                  <input type="hidden" id="backupSchedule" name="Backup_Schedule_Retention" />
                 </div>
               </div>
             </div>
@@ -1549,6 +1564,7 @@
       pendingReference = ""; inFlightSubmission = false;
       document.getElementById("vdcForm").reset();
       handleDiagramSelect(document.getElementById("diagramInput"));
+      syncBackupFields();
       document.getElementById("vmRowsContainer").innerHTML = "";
       document.getElementById("drVmRowsContainer").innerHTML = "";
       vmRowCount = 0;
@@ -2028,8 +2044,40 @@
       hideAlert();
       return true;
     }
+    function syncBackupFields() {
+      const val = document.getElementById("backupInitialValue").value.trim(), unit = document.getElementById("backupInitialUnit").value;
+      document.getElementById("backupInitialData").value = val && unit ? val + " " + unit : "";
+      const yn = document.getElementById("backupGrowthYn").value, pct = document.getElementById("backupGrowthPct").value.trim();
+      document.getElementById("backupGrowthPctWrap").classList.toggle("hidden", yn !== "Yes");
+      document.getElementById("backupGrowthRate").value = yn === "No" ? "No growth expected" : (yn === "Yes" && pct ? "Yes — " + pct + "% per year" : "");
+      const freq = document.getElementById("backupFreq").value, keep = document.getElementById("backupRetention").value;
+      document.getElementById("backupSchedule").value = freq && keep ? freq + " backup, retained for " + keep : "";
+    }
+    function validateBackupAnswers(showErrors) {
+      const problems = [];
+      const mark = function(id, bad) { document.getElementById(id).classList.toggle("input-error", bad); return bad; };
+      const initVal = Number(document.getElementById("backupInitialValue").value);
+      const badVal = mark("backupInitialValue", !(initVal > 0)), badUnit = mark("backupInitialUnit", !document.getElementById("backupInitialUnit").value);
+      if (badVal || badUnit) problems.push("Backup question 1: enter the initial data size and choose GB or TB");
+      const yn = document.getElementById("backupGrowthYn").value;
+      const badYn = mark("backupGrowthYn", !yn);
+      const badPct = mark("backupGrowthPct", yn === "Yes" && !(Number(document.getElementById("backupGrowthPct").value) > 0));
+      if (badYn) problems.push("Backup question 2: choose Yes or No");
+      else if (badPct) problems.push("Backup question 2: enter the expected yearly growth percentage");
+      const badFreq = mark("backupFreq", !document.getElementById("backupFreq").value), badKeep = mark("backupRetention", !document.getElementById("backupRetention").value);
+      if (badFreq || badKeep) problems.push("Backup question 3: choose the backup frequency and the retention period");
+      if (problems.length) {
+        if (showErrors) {
+          showAlert("<strong>Backup Services — required:</strong> " + problems.join("; ") + ".");
+          const first = document.querySelector("#backupInitialValue.input-error, #backupInitialUnit.input-error, #backupGrowthYn.input-error, #backupGrowthPct.input-error, #backupFreq.input-error, #backupRetention.input-error");
+          if (first) setTimeout(function() { first.scrollIntoView({ behavior: "smooth", block: "center" }); }, 150);
+        }
+        return false;
+      }
+      return true;
+    }
     function validateStep3(showErrors) {
-      const ok = validateContainerEnvironments(showErrors);
+      const ok = validateContainerEnvironments(showErrors) && validateBackupAnswers(showErrors);
       if (!ok) { if (showErrors) { const cs = document.getElementById("containerEnvironmentRows"); if (cs) setTimeout(function() { cs.scrollIntoView({ behavior: "smooth", block: "center" }); }, 150); } return false; }
       hideAlert(); return true;
     }
@@ -2313,6 +2361,12 @@
           toggleDr: document.getElementById("toggleDr").checked,
           toggleContainer: document.getElementById("toggleContainer").checked,
           containerEnvironments: getContainerEnvironmentSpecs(),
+          backupInitialValue: document.getElementById("backupInitialValue").value,
+          backupInitialUnit: document.getElementById("backupInitialUnit").value,
+          backupGrowthYn: document.getElementById("backupGrowthYn").value,
+          backupGrowthPct: document.getElementById("backupGrowthPct").value,
+          backupFreq: document.getElementById("backupFreq").value,
+          backupRetention: document.getElementById("backupRetention").value,
           backupInitialData: document.getElementById("backupInitialData").value,
           backupGrowthRate: document.getElementById("backupGrowthRate").value,
           backupSchedule: document.getElementById("backupSchedule").value,
@@ -2370,12 +2424,14 @@
 
         [
           "orgName", "contactName", "contactEmail", "contactPhone", "projectName", "goLive", "projectOverview",
+          "backupInitialValue", "backupInitialUnit", "backupGrowthYn", "backupGrowthPct", "backupFreq", "backupRetention",
           "backupInitialData", "backupGrowthRate", "backupSchedule",
           "wanBandwidth", "wanNotes", "internetBandwidth", "internetNotes", "vpnBandwidth", "vpnTunnels", "vpnNotes",
           "remoteVpnUsers", "remoteVpnNotes", "dbSupportSla", "feFwQty", "beFwQty", "wafQty", "finalNotes"
         ].forEach(function(id) {
           if (d[id] !== undefined) document.getElementById(id).value = d[id];
         });
+        syncBackupFields();
 
         const legacyDbTechnologyMap = {
           "Oracle Database (BYOL)": "Oracle Database",
@@ -2572,7 +2628,7 @@
       lines.push("Default Policy    : VM (Full/Weekly/30 days), Database (Full/Daily/30 days), File Base (Incremental/Daily/30 days)");
       lines.push("1. Initial Data   : " + (document.getElementById("backupInitialData").value.trim() || "Not specified"));
       lines.push("2. Data Growth    : " + (document.getElementById("backupGrowthRate").value.trim() || "Not specified"));
-      lines.push("3. Schedule       : " + (document.getElementById("backupSchedule").value.trim() || "Default Policy (30 days)"));
+      lines.push("3. Schedule       : " + (document.getElementById("backupSchedule").value.trim() || "Not specified"));
 
       lines.push("", "4. CONNECTIVITY & NETWORK SECURITY", "--------------------------------------------------------------------");
       if (document.getElementById("toggleWan").checked) {
@@ -2759,7 +2815,7 @@
       let bAns = "";
       bAns += '<tr><td style="width:52%; font-weight:700;">1. Initial data to back up at start</td><td>' + escapeHtml(bInit || "Not specified") + '</td></tr>';
       bAns += '<tr><td style="font-weight:700;">2. Expected data growth</td><td>' + escapeHtml(bGrowth || "Not specified") + '</td></tr>';
-      bAns += '<tr><td style="font-weight:700;">3. Frequency &amp; retention</td><td>' + escapeHtml(bSched || "Default policy (30 days)") + '</td></tr>';
+      bAns += '<tr><td style="font-weight:700;">3. Frequency &amp; retention</td><td>' + escapeHtml(bSched || "Not specified") + '</td></tr>';
       html += '<table class="pdf-table"><tbody>' + bAns + '</tbody></table></div>';
 
       let netRows = "";
