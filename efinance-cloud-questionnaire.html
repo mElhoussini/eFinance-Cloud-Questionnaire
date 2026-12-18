@@ -453,19 +453,51 @@
 
             <div class="p-4 sm:p-6 space-y-5">
               <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-600">
-                Please specify at least <strong>1 Virtual Machine</strong> with complete sizing details (<strong>VM Role, QTY &gt; 0, vCPU &gt; 0, RAM &gt; 0 GB, and Storage &gt; 0 TB</strong>) before proceeding. All numeric inputs start empty so you can type directly.
+                For each site, either <strong>enter VMs one by one</strong> or <strong>upload a sizing document</strong>. If entering VMs, specify at least <strong>1 Virtual Machine</strong> with complete sizing details (<strong>VM Role, QTY &gt; 0, vCPU &gt; 0, RAM &gt; 0 GB, and Storage &gt; 0 TB</strong>) before proceeding. All numeric inputs start empty so you can type directly.
               </div>
 
               <!-- Main Site VMs -->
               <section class="border-2 border-[#0b2249]/15 rounded-2xl p-4 sm:p-5 space-y-4" aria-labelledby="mainSiteHeading">
                 <div><h3 id="mainSiteHeading" class="text-base font-extrabold text-[#0b2249]">Main Site – VM Specifications</h3><p class="text-xs text-slate-500 mt-1">Main Site is required. All VMs added here are automatically assigned to the Main Site.</p></div>
-                <div id="vmRowsContainer" data-vm-site="Main Site" class="space-y-4"></div>
-                <div id="mainVmLiveTotals" class="text-xs font-semibold text-slate-600 bg-slate-100 rounded-lg px-3 py-2">Main Site totals: 0 VMs · 0 vCPU · 0 GB RAM · 0 TB storage</div><div class="flex justify-end"><button type="button" onclick="addVmRow(null, 'vmRowsContainer')" class="px-5 py-3 bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold rounded-xl shadow-sm transition">+ Add Main Site VM</button></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button type="button" id="mainVmModeManualBtn" onclick="setVmMode('main','manual')" class="px-4 py-3 rounded-xl border text-sm font-bold text-left transition">1. Enter VMs one by one</button>
+                  <button type="button" id="mainVmModeUploadBtn" onclick="setVmMode('main','upload')" class="px-4 py-3 rounded-xl border text-sm font-bold text-left transition">2. Upload a sizing document (bulk)</button>
+                </div>
+                <div id="mainVmManual" class="space-y-4"><div id="vmRowsContainer" data-vm-site="Main Site" class="space-y-4"></div>
+                <div id="mainVmLiveTotals" class="text-xs font-semibold text-slate-600 bg-slate-100 rounded-lg px-3 py-2">Main Site totals: 0 VMs · 0 vCPU · 0 GB RAM · 0 TB storage</div><div class="flex justify-end"><button type="button" onclick="addVmRow(null, 'vmRowsContainer')" class="px-5 py-3 bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold rounded-xl shadow-sm transition">+ Add Main Site VM</button></div></div>
+                <div id="mainVmUpload" class="hidden space-y-3">
+                  <label id="mainVmDocDropzone" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-xl p-5 cursor-pointer bg-slate-50 hover:bg-emerald-50/20 transition">
+                    <svg class="w-7 h-7 text-[#0b2249] mb-1.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" /></svg>
+                    <span id="mainVmDocName" class="text-xs sm:text-sm font-semibold text-[#0b2249] text-center">Click to upload your VM sizing document (Excel, CSV, PDF or Word)</span>
+                    <span class="text-[11px] text-slate-400 mt-1 text-center">List each VM with Environment, VM Role, OS, QTY, vCPU, RAM (GB) and Storage (TB). The file is attached to the email sent to our team.</span>
+                    <input type="file" id="mainVmDocInput" class="hidden" accept=".xlsx,.xls,.csv,.pdf,.doc,.docx" onchange="handleVmDocSelect('main', this)" />
+                  </label>
+                  <div class="flex items-center justify-between gap-3">
+                    <button type="button" id="mainVmDocRemove" onclick="removeVmDoc('main')" class="hidden text-xs font-bold text-rose-600 hover:text-rose-700 underline">Remove attachment</button>
+                    <button type="button" onclick="downloadVmTemplate()" class="ml-auto text-xs font-bold text-emerald-700 hover:text-emerald-800 underline">Download CSV template</button>
+                  </div>
+                </div>
               </section>
               <section class="border border-slate-200 rounded-2xl overflow-hidden">
                 <div class="p-4 sm:p-5 flex items-center justify-between gap-4 bg-slate-50"><div><h3 class="font-extrabold text-[#0b2249]">Do you require a Disaster Recovery (DR) site?</h3><p class="text-xs text-slate-500 mt-1">Choose Yes to enter a separate set of DR virtual machines.</p></div><label class="flex items-center gap-2 cursor-pointer shrink-0"><span id="drLabel" class="text-xs font-extrabold text-slate-500">NO</span><input type="checkbox" id="toggleDr" name="DR_Required" value="Yes" class="sr-only" onchange="handleDrToggle(this); saveDraft();"><span class="toggle-track w-12 h-7 bg-slate-200 rounded-full p-1 flex items-center"><span class="toggle-thumb w-5 h-5 bg-white rounded-full shadow-sm"></span></span></label></div>
                 <div id="drRiskNotice" class="px-4 sm:px-5 py-4 bg-amber-50 border-t border-amber-200 text-sm text-amber-900"><strong>No separate DR site selected.</strong> A major Main Site failure may interrupt services and extend recovery time. Business continuity and disaster recovery risks remain. Indicative availability target: <strong>99%</strong>.</div>
-                <div id="drVmSection" class="hidden p-4 sm:p-5 border-t border-slate-200 space-y-4"><div><h3 class="text-base font-extrabold text-[#0b2249]">DR Site – VM Specifications</h3><p class="text-xs text-slate-500 mt-1">DR VMs are kept separate from Main Site resources.</p></div><div id="drVmRowsContainer" data-vm-site="DR Site" class="space-y-4"></div><div id="drVmLiveTotals" class="text-xs font-semibold text-slate-600 bg-slate-100 rounded-lg px-3 py-2">DR Site totals: 0 VMs · 0 vCPU · 0 GB RAM · 0 TB storage</div><div class="flex justify-end"><button type="button" onclick="addVmRow(null, 'drVmRowsContainer')" class="px-5 py-3 bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold rounded-xl shadow-sm transition">+ Add DR Site VM</button></div><div id="drAvailabilityNotice" class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">DR infrastructure is included in the requirements. Indicative availability target: <strong>99.9%</strong>, subject to final technical assessment and agreed service scope. A DR site alone does not guarantee a contractual SLA.</div></div>
+                <div id="drVmSection" class="hidden p-4 sm:p-5 border-t border-slate-200 space-y-4"><div><h3 class="text-base font-extrabold text-[#0b2249]">DR Site – VM Specifications</h3><p class="text-xs text-slate-500 mt-1">DR VMs are kept separate from Main Site resources.</p></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button type="button" id="drVmModeManualBtn" onclick="setVmMode('dr','manual')" class="px-4 py-3 rounded-xl border text-sm font-bold text-left transition">1. Enter VMs one by one</button>
+                  <button type="button" id="drVmModeUploadBtn" onclick="setVmMode('dr','upload')" class="px-4 py-3 rounded-xl border text-sm font-bold text-left transition">2. Upload a sizing document (bulk)</button>
+                </div>
+                <div id="drVmManual" class="space-y-4"><div id="drVmRowsContainer" data-vm-site="DR Site" class="space-y-4"></div><div id="drVmLiveTotals" class="text-xs font-semibold text-slate-600 bg-slate-100 rounded-lg px-3 py-2">DR Site totals: 0 VMs · 0 vCPU · 0 GB RAM · 0 TB storage</div><div class="flex justify-end"><button type="button" onclick="addVmRow(null, 'drVmRowsContainer')" class="px-5 py-3 bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold rounded-xl shadow-sm transition">+ Add DR Site VM</button></div></div>
+                <div id="drVmUpload" class="hidden space-y-3">
+                  <label id="drVmDocDropzone" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-xl p-5 cursor-pointer bg-slate-50 hover:bg-emerald-50/20 transition">
+                    <svg class="w-7 h-7 text-[#0b2249] mb-1.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" /></svg>
+                    <span id="drVmDocName" class="text-xs sm:text-sm font-semibold text-[#0b2249] text-center">Click to upload your VM sizing document (Excel, CSV, PDF or Word)</span>
+                    <span class="text-[11px] text-slate-400 mt-1 text-center">List each VM with Environment, VM Role, OS, QTY, vCPU, RAM (GB) and Storage (TB). The file is attached to the email sent to our team.</span>
+                    <input type="file" id="drVmDocInput" class="hidden" accept=".xlsx,.xls,.csv,.pdf,.doc,.docx" onchange="handleVmDocSelect('dr', this)" />
+                  </label>
+                  <div class="flex items-center justify-between gap-3">
+                    <button type="button" id="drVmDocRemove" onclick="removeVmDoc('dr')" class="hidden text-xs font-bold text-rose-600 hover:text-rose-700 underline">Remove attachment</button>
+                    <button type="button" onclick="downloadVmTemplate()" class="ml-auto text-xs font-bold text-emerald-700 hover:text-emerald-800 underline">Download CSV template</button>
+                  </div>
+                </div><div id="drAvailabilityNotice" class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">DR infrastructure is included in the requirements. Indicative availability target: <strong>99.9%</strong>, subject to final technical assessment and agreed service scope. A DR site alone does not guarantee a contractual SLA.</div></div>
               </section>
 
               <!-- Operating Systems Subscription Note ONLY -->
@@ -1361,7 +1393,60 @@
       try { const saved = JSON.parse(localStorage.getItem("efinancePendingSrt") || "null"); if (saved && saved.day === dayKey) pendingReference = saved.reference || ""; } catch (error) {}
       return pendingReference;
     }
+    /* VM input mode: enter one by one, or upload a sizing document (per site) */
+    const vmInputMode = { main: "manual", dr: "manual" };
+    const VM_DOC_PATTERN = /\.(xlsx|xls|csv|pdf|docx?)$/i;
+    function vmSiteKey(containerId) { return containerId === "drVmRowsContainer" ? "dr" : "main"; }
+    function isVmUpload(site) { return vmInputMode[site] === "upload"; }
+    function vmDocFile(site) { const el = document.getElementById(site + "VmDocInput"); return el && el.files && el.files[0] ? el.files[0] : null; }
+    function vmSiteLabel(site) { return site === "dr" ? "DR Site" : "Main Site"; }
+    function vmUploadNote(site) { const f = vmDocFile(site); return vmSiteLabel(site) + " VM sizing is provided in the attached document: " + (f ? f.name : "(no file selected)"); }
+    function applyVmModes() {
+      ["main", "dr"].forEach(function(site) {
+        const upload = isVmUpload(site);
+        document.getElementById(site + "VmManual").classList.toggle("hidden", upload);
+        document.getElementById(site + "VmUpload").classList.toggle("hidden", !upload);
+        [["Manual", !upload], ["Upload", upload]].forEach(function(pair) {
+          const btn = document.getElementById(site + "VmMode" + pair[0] + "Btn");
+          ["bg-[#0b2249]", "text-white", "border-[#0b2249]"].forEach(function(c) { btn.classList.toggle(c, pair[1]); });
+          ["bg-white", "text-slate-700", "border-slate-300"].forEach(function(c) { btn.classList.toggle(c, !pair[1]); });
+        });
+        refreshVmDocLabel(site);
+      });
+    }
+    function setVmMode(site, mode) {
+      vmInputMode[site] = mode === "upload" ? "upload" : "manual";
+      hideAlert();
+      applyVmModes(); recalculateTotals(); saveDraft();
+    }
+    function refreshVmDocLabel(site) {
+      const f = vmDocFile(site);
+      document.getElementById(site + "VmDocName").textContent = f ? "Selected: " + f.name + " (" + formatMb(f.size) + ")" : "Click to upload your VM sizing document (Excel, CSV, PDF or Word)";
+      document.getElementById(site + "VmDocRemove").classList.toggle("hidden", !f);
+    }
+    function handleVmDocSelect(site, input) {
+      const f = input.files && input.files[0];
+      if (f && !VM_DOC_PATTERN.test(f.name)) { input.value = ""; showAlert("Please upload an Excel (.xlsx/.xls), CSV, PDF or Word (.doc/.docx) file."); }
+      else if (f && f.size > 10 * 1024 * 1024) { input.value = ""; showAlert("The VM sizing document exceeds the 10 MB attachment limit."); }
+      else document.getElementById(site + "VmDocDropzone").classList.remove("input-error");
+      refreshVmDocLabel(site);
+    }
+    function removeVmDoc(site) { document.getElementById(site + "VmDocInput").value = ""; refreshVmDocLabel(site); }
+    function validateVmDoc(site, showErrors) {
+      const ok = !!vmDocFile(site);
+      document.getElementById(site + "VmDocDropzone").classList.toggle("input-error", !ok);
+      if (!ok && showErrors) showAlert("<strong>Required:</strong> Upload the " + vmSiteLabel(site) + " VM sizing document, or switch to <em>Enter VMs one by one</em>.");
+      return ok;
+    }
+    function downloadVmTemplate() {
+      const csv = "Environment,VM Role / Name,Operating System,QTY,vCPU,RAM (GB),Storage (TB)\r\nProduction,Web Server,RHEL,2,4,16,0.5\r\nProduction,Database Node,Ubuntu,1,8,32,2\r\n";
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      const a = document.createElement("a"); a.href = url; a.download = "VM-sizing-template.csv";
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+    }
+
     function getVmTotals(containerId) {
+      if (isVmUpload(vmSiteKey(containerId))) return {vms:0,cpu:0,ram:0,disk:0};
       return Array.from(document.querySelectorAll("#" + containerId + " .vm-row")).reduce(function(total,row) {
         const qty=Number(row.querySelector(".vm-qty").value)||0, cpu=Number(row.querySelector(".vm-cpu").value)||0, ram=Number(row.querySelector(".vm-ram").value)||0, disk=Number(row.querySelector(".vm-disk").value)||0;
         return {vms:total.vms+qty,cpu:total.cpu+qty*cpu,ram:total.ram+qty*ram,disk:total.disk+qty*disk};
@@ -1565,6 +1650,7 @@
       document.getElementById("vdcForm").reset();
       handleDiagramSelect(document.getElementById("diagramInput"));
       syncBackupFields();
+      vmInputMode.main = "manual"; vmInputMode.dr = "manual"; applyVmModes();
       document.getElementById("vmRowsContainer").innerHTML = "";
       document.getElementById("drVmRowsContainer").innerHTML = "";
       vmRowCount = 0;
@@ -2020,8 +2106,8 @@
     }
 
     function validateStep2(showErrors) {
-      const mainValid = validateVmContainer("vmRowsContainer", showErrors);
-      const drValid = !document.getElementById("toggleDr").checked || validateVmContainer("drVmRowsContainer", showErrors);
+      const mainValid = isVmUpload("main") ? validateVmDoc("main", showErrors) : validateVmContainer("vmRowsContainer", showErrors);
+      const drValid = !document.getElementById("toggleDr").checked || (isVmUpload("dr") ? validateVmDoc("dr", showErrors) : validateVmContainer("drVmRowsContainer", showErrors));
       const dbValid = validateDatabaseRequirements(showErrors && mainValid && drValid);
       if (!dbValid) return false;
       if (!mainValid || !drValid) {
@@ -2285,6 +2371,8 @@
       let totalVms = 0, totalCpu = 0, totalRam = 0, totalDiskTb = 0;
 
       document.querySelectorAll(".vm-row").forEach(function(row) {
+        const siteBox = row.closest("[data-vm-site]");
+        if (siteBox && isVmUpload(vmSiteKey(siteBox.id))) return;
         const qty = parseFloat(row.querySelector(".vm-qty").value) || 0;
         const cpu = parseFloat(row.querySelector(".vm-cpu").value) || 0;
         const ram = parseFloat(row.querySelector(".vm-ram").value) || 0;
@@ -2359,6 +2447,7 @@
           }),
           vms: vms,
           toggleDr: document.getElementById("toggleDr").checked,
+          vmInputMode: { main: vmInputMode.main, dr: vmInputMode.dr },
           toggleContainer: document.getElementById("toggleContainer").checked,
           containerEnvironments: getContainerEnvironmentSpecs(),
           backupInitialValue: document.getElementById("backupInitialValue").value,
@@ -2480,6 +2569,8 @@
         const mainVms = savedVms.filter(function(vm) { return vm.site !== "DR"; });
         const drVms = savedVms.filter(function(vm) { return vm.site === "DR"; });
         if (mainVms.length) mainVms.forEach(function(vm) { addVmRow(vm, "vmRowsContainer"); }); else addVmRow(null, "vmRowsContainer");
+        if (d.vmInputMode) { vmInputMode.main = d.vmInputMode.main === "upload" ? "upload" : "manual"; vmInputMode.dr = d.vmInputMode.dr === "upload" ? "upload" : "manual"; }
+        applyVmModes();
         const drOn = !!d.toggleDr || drVms.length > 0;
         document.getElementById("toggleDr").checked = drOn;
         handleDrToggle(document.getElementById("toggleDr"));
@@ -2590,18 +2681,18 @@
       const mainTotals = getVmTotals("vmRowsContainer"), drTotals = getVmTotals("drVmRowsContainer");
       const drSelected = document.getElementById("toggleDr").checked;
       lines.push("", "2. MAIN SITE — VM SPECIFICATIONS", "--------------------------------------------------------------------");
-      document.querySelectorAll("#vmRowsContainer .vm-row").forEach(function(row, idx) {
+      (isVmUpload("main") ? [] : Array.from(document.querySelectorAll("#vmRowsContainer .vm-row"))).forEach(function(row, idx) {
         const role=row.querySelector(".vm-role").value.trim(); const qty=Number(row.querySelector(".vm-qty").value)||0;
         if (role || qty) lines.push((idx+1)+". ["+row.querySelector(".vm-env").value+"] "+(role||"-")+" | QTY: "+qty+" | vCPU: "+(row.querySelector(".vm-cpu").value||0)+" | RAM: "+(row.querySelector(".vm-ram").value||0)+" GB | Storage: "+formatTb(row.querySelector(".vm-disk").value)+" TB | OS: "+row.querySelector(".vm-os").value);
       });
-      lines.push("Main Site totals: "+mainTotals.vms+" VMs | "+mainTotals.cpu+" vCPU | "+mainTotals.ram+" GB RAM | "+formatTb(mainTotals.disk)+" TB storage");
+      lines.push(isVmUpload("main") ? vmUploadNote("main") : "Main Site totals: "+mainTotals.vms+" VMs | "+mainTotals.cpu+" vCPU | "+mainTotals.ram+" GB RAM | "+formatTb(mainTotals.disk)+" TB storage");
       lines.push("DR Site Required: "+(drSelected?"Yes":"No"));
       if (drSelected) {
         lines.push("", "3. DR SITE — VM SPECIFICATIONS", "--------------------------------------------------------------------");
-        document.querySelectorAll("#drVmRowsContainer .vm-row").forEach(function(row, idx) { const role=row.querySelector(".vm-role").value.trim(), qty=Number(row.querySelector(".vm-qty").value)||0; if(role||qty) lines.push((idx+1)+". ["+row.querySelector(".vm-env").value+"] "+(role||"-")+" | QTY: "+qty+" | vCPU: "+(row.querySelector(".vm-cpu").value||0)+" | RAM: "+(row.querySelector(".vm-ram").value||0)+" GB | Storage: "+formatTb(row.querySelector(".vm-disk").value)+" TB | OS: "+row.querySelector(".vm-os").value); });
-        lines.push("DR Site totals: "+drTotals.vms+" VMs | "+drTotals.cpu+" vCPU | "+drTotals.ram+" GB RAM | "+formatTb(drTotals.disk)+" TB storage");
+        (isVmUpload("dr") ? [] : Array.from(document.querySelectorAll("#drVmRowsContainer .vm-row"))).forEach(function(row, idx) { const role=row.querySelector(".vm-role").value.trim(), qty=Number(row.querySelector(".vm-qty").value)||0; if(role||qty) lines.push((idx+1)+". ["+row.querySelector(".vm-env").value+"] "+(role||"-")+" | QTY: "+qty+" | vCPU: "+(row.querySelector(".vm-cpu").value||0)+" | RAM: "+(row.querySelector(".vm-ram").value||0)+" GB | Storage: "+formatTb(row.querySelector(".vm-disk").value)+" TB | OS: "+row.querySelector(".vm-os").value); });
+        lines.push(isVmUpload("dr") ? vmUploadNote("dr") : "DR Site totals: "+drTotals.vms+" VMs | "+drTotals.cpu+" vCPU | "+drTotals.ram+" GB RAM | "+formatTb(drTotals.disk)+" TB storage");
       }
-      lines.push("Consolidated VM totals: "+(mainTotals.vms+drTotals.vms)+" VMs | "+(mainTotals.cpu+drTotals.cpu)+" vCPU | "+(mainTotals.ram+drTotals.ram)+" GB RAM | "+formatTb(mainTotals.disk+drTotals.disk)+" TB storage");
+      lines.push((isVmUpload("main") || (drSelected && isVmUpload("dr"))) ? "Consolidated VM totals: not calculated (VM sizing provided in attached document)" : "Consolidated VM totals: "+(mainTotals.vms+drTotals.vms)+" VMs | "+(mainTotals.cpu+drTotals.cpu)+" vCPU | "+(mainTotals.ram+drTotals.ram)+" GB RAM | "+formatTb(mainTotals.disk+drTotals.disk)+" TB storage");
       lines.push("Indicative availability target: "+(drSelected?"99.9%":"99%")+" (not a contractual SLA)");
       if (!drSelected) lines.push("Business continuity risk: No separate DR site. A major Main Site failure may interrupt services and extend recovery.");
 
@@ -2765,17 +2856,19 @@
 
       // Main Site, optional DR Site, and consolidated infrastructure totals.
       const mainTotals = getVmTotals("vmRowsContainer"), drTotals = getVmTotals("drVmRowsContainer");
+      const anyVmUpload = isVmUpload("main") || (drSelected && isVmUpload("dr"));
       function vmTableRows(containerId) { return Array.from(document.querySelectorAll("#"+containerId+" .vm-row")).map(function(row) {
         const role=row.querySelector(".vm-role").value.trim(), qty=Number(row.querySelector(".vm-qty").value)||0; if(!role&&!qty) return "";
         return "<tr><td>"+escapeHtml(row.querySelector(".vm-env").value)+"</td><td>"+escapeHtml(role||"-")+"</td><td>"+escapeHtml(row.querySelector(".vm-os").value)+"</td><td>"+qty+"</td><td>"+(Number(row.querySelector(".vm-cpu").value)||0)+"</td><td>"+(Number(row.querySelector(".vm-ram").value)||0)+" GB</td><td>"+formatTb(row.querySelector(".vm-disk").value)+" TB</td></tr>";
       }).join(""); }
       function addVmSiteTable(title, containerId, totals) {
+        if (isVmUpload(vmSiteKey(containerId))) { html += "<div class=\"pdf-section-title\">"+title+"</div><table class=\"pdf-table\"><tbody><tr><td>"+escapeHtml(vmUploadNote(vmSiteKey(containerId)))+"</td></tr></tbody></table>"; return; }
         const rows=vmTableRows(containerId); html += "<div class=\"pdf-section-title\">"+title+"</div><table class=\"pdf-table\"><thead><tr><th>Environment</th><th>VM Role</th><th>Operating System</th><th>QTY</th><th>vCPU / VM</th><th>RAM / VM</th><th>Storage / VM</th></tr></thead><tbody>"+(rows||"<tr><td colspan=\"7\">No VM specifications entered.</td></tr>")+"<tr style=\"font-weight:800;background:#e2e8f0;\"><td colspan=\"3\">"+title+" TOTAL</td><td>"+totals.vms+" VMs</td><td>"+totals.cpu+" vCPU</td><td>"+totals.ram+" GB</td><td>"+formatTb(totals.disk)+" TB</td></tr></tbody></table>";
       }
       addVmSiteTable("2. Main Site — VM Specifications", "vmRowsContainer", mainTotals);
       if (drSelected) addVmSiteTable("3. DR Site — VM Specifications", "drVmRowsContainer", drTotals);
       const totalVmTotals={vms:mainTotals.vms+drTotals.vms,cpu:mainTotals.cpu+drTotals.cpu,ram:mainTotals.ram+drTotals.ram,disk:mainTotals.disk+drTotals.disk};
-      html += "<div class=\"pdf-section-title\">Consolidated Infrastructure Summary</div><table class=\"pdf-table\"><thead><tr><th>Site</th><th>VMs</th><th>vCPU</th><th>RAM (GB)</th><th>Storage (TB)</th></tr></thead><tbody>"+
+      if (anyVmUpload) html += "<div class=\"pdf-section-title\">Consolidated Infrastructure Summary</div><table class=\"pdf-table\"><tbody><tr><td>Totals are not calculated because the VM sizing for one or more sites is provided in an attached document.</td></tr></tbody></table>"; else html += "<div class=\"pdf-section-title\">Consolidated Infrastructure Summary</div><table class=\"pdf-table\"><thead><tr><th>Site</th><th>VMs</th><th>vCPU</th><th>RAM (GB)</th><th>Storage (TB)</th></tr></thead><tbody>"+
         "<tr><td>Main Site</td><td>"+mainTotals.vms+"</td><td>"+mainTotals.cpu+"</td><td>"+mainTotals.ram+"</td><td>"+formatTb(mainTotals.disk)+"</td></tr>"+
         (drSelected?"<tr><td>DR Site</td><td>"+drTotals.vms+"</td><td>"+drTotals.cpu+"</td><td>"+drTotals.ram+"</td><td>"+formatTb(drTotals.disk)+"</td></tr>":"")+"<tr style=\"font-weight:800;background:#e2e8f0;\"><td>Consolidated total</td><td>"+totalVmTotals.vms+"</td><td>"+totalVmTotals.cpu+"</td><td>"+totalVmTotals.ram+"</td><td>"+formatTb(totalVmTotals.disk)+"</td></tr></tbody></table>";
       html += "<div class=\"pdf-section-title\">Availability and Business Continuity Assessment</div><table class=\"pdf-table\"><tbody><tr><td>DR Site</td><td>"+(drSelected?"Included in requested requirements":"Not included")+"</td></tr><tr><td>Indicative availability target</td><td>"+(drSelected?"99.9%":"99%")+" — indicative only; not a guaranteed contractual SLA</td></tr>"+
@@ -3000,9 +3093,15 @@
             }
           } catch (compressError) { /* keep the original file */ }
         }
+        const vmDocs = [];
+        ["main", "dr"].forEach(function(site) {
+          if (!isVmUpload(site) || (site === "dr" && !document.getElementById("toggleDr").checked)) return;
+          const f = vmDocFile(site); if (f) vmDocs.push({ site: site, file: f });
+        });
+        const vmDocsSize = vmDocs.reduce(function(sum, item) { return sum + item.file.size; }, 0);
         const maxCombinedSize = 10 * 1024 * 1024;
-        if (pdfBlob.size + (diagram ? diagram.size : 0) > maxCombinedSize) {
-          throw new Error("The PDF (" + formatMb(pdfBlob.size) + ") and architecture diagram (" + formatMb(diagram ? diagram.size : 0) + ") together exceed the 10 MB email attachment limit. Use “Remove attachment” or a smaller diagram file and submit again.");
+        if (pdfBlob.size + (diagram ? diagram.size : 0) + vmDocsSize > maxCombinedSize) {
+          throw new Error("The PDF (" + formatMb(pdfBlob.size) + ") and architecture diagram (" + formatMb(diagram ? diagram.size : 0) + ") together with the VM sizing document(s) (" + formatMb(vmDocsSize) + ") exceed the 10 MB email attachment limit. Use “Remove attachment” or a smaller diagram file and submit again.");
         }
 
         const safeOrg = org.replace(/[^a-z0-9_-]+/gi, "_").replace(/^_+|_+$/g, "") || "Customer";
@@ -3024,6 +3123,12 @@
             pdfName: "Cloud Questionnaire - " + safeOrg + " - " + reference + ".pdf",
             pdfBase64: pdfBase64
           };
+          if (vmDocs.length) {
+            emailPayload.extraFiles = await Promise.all(vmDocs.map(async function(item) {
+              return { name: vmSiteLabel(item.site) + " VM sizing - " + item.file.name, type: item.file.type || "application/octet-stream", base64: await blobToBase64(item.file) };
+            }));
+            emailPayload.summary = emailPayload.summary.replace("The full technical specification is in the attached PDF.", "The full technical specification is in the attached PDF.\nVM sizing document(s) attached: " + vmDocs.map(function(item) { return vmSiteLabel(item.site) + " — " + item.file.name; }).join("; "));
+          }
           if (diagram) {
             emailPayload.diagramName = diagram.name;
             emailPayload.diagramType = diagram.type || "application/octet-stream";
@@ -3039,7 +3144,7 @@
           }
           if (!scriptJson || !scriptJson.success) throw new Error("The email service did not accept the submission" + (scriptJson && scriptJson.message ? ": " + String(scriptJson.message).replace(/\.+$/, "") : "") + ".");
           try { localStorage.removeItem("efinancePendingSrt"); } catch (storageError) {}
-          pendingReference = ""; inFlightSubmission = false;
+          pendingReference = ""; inFlightSubmission = false; hideAlert();
           if (submitButton) { submitButton.disabled = false; submitButton.textContent = originalButtonText; }
           document.getElementById("toastContainer").innerHTML = "<div role=\"status\" class=\"pointer-events-auto rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 shadow-lg\"><strong>Submission sent successfully.</strong> Your reference is " + escapeHtml(reference) + ". Attachments: PDF " + formatMb(pdfBlob.size) + (diagram ? " + diagram " + formatMb(diagram.size) : "") + ". Please keep the reference for follow-up.</div>";
           window.scrollTo({ top: 0, behavior: "smooth" });
