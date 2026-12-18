@@ -453,7 +453,7 @@
 
             <div class="p-4 sm:p-6 space-y-5">
               <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-600">
-                For each site, either <strong>enter VMs one by one</strong> or <strong>upload a sizing document</strong>. If entering VMs, specify at least <strong>1 Virtual Machine</strong> with complete sizing details (<strong>VM Role, QTY &gt; 0, vCPU &gt; 0, RAM &gt; 0 GB, and Storage &gt; 0 TB</strong>) before proceeding. All numeric inputs start empty so you can type directly.
+                For each site, either <strong>enter VMs one by one</strong> or <strong>upload a sizing document</strong>. If entering VMs, specify at least <strong>1 Virtual Machine</strong> with complete sizing details (<strong>Environment, VM Role, Operating System, QTY &gt; 0, vCPU &gt; 0, RAM &gt; 0 GB, and Storage &gt; 0 TB</strong>) before proceeding. All numeric inputs start empty so you can type directly.
               </div>
 
               <!-- Main Site VMs -->
@@ -2039,12 +2039,15 @@
       const rows = Array.from(document.querySelectorAll("#" + containerId + " .vm-row"));
       let complete = 0; const problems = [];
       rows.forEach(function(row, index) {
+        const envEl = row.querySelector(".vm-env"), osEl = row.querySelector(".vm-os");
         const fields = [row.querySelector(".vm-role"), row.querySelector(".vm-qty"), row.querySelector(".vm-cpu"), row.querySelector(".vm-ram"), row.querySelector(".vm-disk")];
-        fields.forEach(function(field) { field.classList.remove("input-error"); });
-        const hasAny = fields.some(function(field) { return field.value.trim() !== ""; });
+        fields.concat([envEl, osEl]).forEach(function(field) { field.classList.remove("input-error"); });
+        const hasAny = fields.some(function(field) { return field.value.trim() !== ""; }) || envEl.value !== "" || osEl.value !== "";
         if (!hasAny && index > 0) return;
         const missing = [];
+        if (!envEl.value) { envEl.classList.add("input-error"); missing.push("Environment"); }
         if (!fields[0].value.trim()) { fields[0].classList.add("input-error"); missing.push("VM Role"); }
+        if (!osEl.value) { osEl.classList.add("input-error"); missing.push("Operating System"); }
         ["QTY", "vCPU", "RAM", "Storage"].forEach(function(label, i) { if (!(Number(fields[i+1].value) > 0)) { fields[i+1].classList.add("input-error"); missing.push(label + " > 0"); } });
         if (missing.length) problems.push("VM #" + (index + 1) + ": " + missing.join(", ")); else complete++;
       });
@@ -2276,9 +2279,9 @@
       const container = document.getElementById(containerId || (data && data.site === "DR" ? "drVmRowsContainer" : "vmRowsContainer"));
       const siteVal = container.id === "drVmRowsContainer" ? "DR" : "Main Site";
       const removeBtn = container.querySelectorAll(".vm-row").length > 0 ? '<button type="button" onclick="removeVmRow(' + id + ')" class="text-xs font-bold text-red-600 hover:underline">Remove</button>' : "";
-      const envVal = (data && data.env) || "Production";
+      const envVal = (data && data.env) || "";
       const roleVal = (data && data.role) || "";
-      const osVal = (data && data.os) || "RHEL";
+      const osVal = (data && data.os) || "";
       const qtyVal = (data && data.qty !== undefined) ? data.qty : "";
       const cpuVal = (data && data.cpu !== undefined) ? data.cpu : "";
       const ramVal = (data && data.ram !== undefined) ? data.ram : "";
@@ -2292,8 +2295,9 @@
         '  </div>' +
         '  <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">' +
         '    <div class="sm:col-span-3">' +
-        '      <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Environment</label>' +
-        '      <select name="VM_Env[]" onchange="saveDraft()" class="vm-env w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">' +
+        '      <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Environment <span class="text-red-600">*</span></label>' +
+        '      <select name="VM_Env[]" onchange="clearFieldError(this); saveDraft()" class="vm-env w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">' +
+        '        <option value=""' + (envVal === "" ? " selected" : "") + '>Select environment…</option>' +
         '        <option value="Production"' + (envVal === "Production" ? " selected" : "") + '>Production</option>' +
         '        <option value="Pre-Prod"' + (envVal === "Pre-Prod" ? " selected" : "") + '>Pre-Prod</option>' +
         '        <option value="Dev/QC"' + (envVal === "Dev/QC" ? " selected" : "") + '>Dev/QC</option>' +
@@ -2306,8 +2310,9 @@
         '      <input type="text" name="VM_Role[]" value="' + escapeHtml(roleVal) + '" placeholder="e.g., Web / App / DB Node" oninput="clearFieldError(this); saveDraft();" class="vm-role w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />' +
         '    </div>' +
         '    <div class="sm:col-span-3">' +
-        '      <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Operating System</label>' +
-        '      <select name="VM_OS[]" onchange="saveDraft()" class="vm-os w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">' +
+        '      <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Operating System <span class="text-red-600">*</span></label>' +
+        '      <select name="VM_OS[]" onchange="clearFieldError(this); saveDraft()" class="vm-os w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">' +
+        '        <option value=""' + (osVal === "" ? " selected" : "") + '>Select operating system…</option>' +
         '        <option value="RHEL"' + (osVal === "RHEL" ? " selected" : "") + '>RHEL</option>' +
         '        <option value="Ubuntu"' + (osVal === "Ubuntu" ? " selected" : "") + '>Ubuntu</option>' +
         '        <option value="Windows Server BYOL"' + (osVal === "Windows Server BYOL" ? " selected" : "") + '>Windows Server BYOL</option>' +
