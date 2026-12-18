@@ -705,8 +705,12 @@
                     <input type="number" min="1" id="internetBandwidth" name="Internet_Bandwidth_Mbps" value="" placeholder="0" oninput="clearFieldError(this); saveDraft()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-emerald-500" />
                   </div>
                   <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">Public IPs / Notes</label>
-                    <input type="text" id="internetNotes" name="Internet_Notes" oninput="saveDraft()" placeholder="e.g., 8 Static Public IPs" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-emerald-500" />
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Number of Real (Public) IPs <span class="text-red-600">*</span></label>
+                    <input type="number" min="1" step="1" id="internetPublicIps" name="Internet_Public_IPs" value="" placeholder="e.g., 8" oninput="clearFieldError(this); saveDraft()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-emerald-500" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Notes <span class="text-slate-400 font-medium">(optional)</span></label>
+                    <input type="text" id="internetNotes" name="Internet_Notes" oninput="saveDraft()" placeholder="e.g., IP usage, static vs. dynamic" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-emerald-500" />
                   </div>
                 </div>
               </div>
@@ -2209,7 +2213,7 @@
     function validateStep4(showErrors) {
       const requirements = [
         { toggle: "toggleWan", fields: [{ id: "wanBandwidth", label: "WAN Bandwidth (Mbps)" }] },
-        { toggle: "toggleInternet", fields: [{ id: "internetBandwidth", label: "Internet Bandwidth (Mbps)" }] },
+        { toggle: "toggleInternet", fields: [{ id: "internetBandwidth", label: "Internet Bandwidth (Mbps)" }, { id: "internetPublicIps", label: "Number of Real (Public) IPs (at least 1)" }] },
         { toggle: "toggleVpn", fields: [
           { id: "vpnBandwidth", label: "Site-to-Site VPN Bandwidth (Mbps)" },
           { id: "vpnTunnels", label: "Number of Site-to-Site VPN Tunnels" }
@@ -2484,6 +2488,7 @@
           wanNotes: document.getElementById("wanNotes").value,
           toggleInternet: document.getElementById("toggleInternet").checked,
           internetBandwidth: document.getElementById("internetBandwidth").value,
+          internetPublicIps: document.getElementById("internetPublicIps").value,
           internetNotes: document.getElementById("internetNotes").value,
           toggleVpn: document.getElementById("toggleVpn").checked,
           vpnBandwidth: document.getElementById("vpnBandwidth").value,
@@ -2535,7 +2540,7 @@
           "orgName", "contactName", "contactEmail", "contactPhone", "projectName", "goLive", "projectOverview",
           "backupInitialValue", "backupInitialUnit", "backupGrowthYn", "backupGrowthPct", "backupFreq", "backupRetention",
           "backupInitialData", "backupGrowthRate", "backupSchedule",
-          "wanBandwidth", "wanNotes", "internetBandwidth", "internetNotes", "vpnBandwidth", "vpnTunnels", "vpnNotes",
+          "wanBandwidth", "wanNotes", "internetBandwidth", "internetPublicIps", "internetNotes", "vpnBandwidth", "vpnTunnels", "vpnNotes",
           "remoteVpnUsers", "remoteVpnNotes", "dbSupportSla", "feFwQty", "beFwQty", "wafQty", "finalNotes"
         ].forEach(function(id) {
           if (d[id] !== undefined) document.getElementById(id).value = d[id];
@@ -2747,7 +2752,7 @@
         lines.push("WAN Circuit Note  : Customer contracts directly with the carrier for the connectivity circuit.");
       }
       if (document.getElementById("toggleInternet").checked) {
-        lines.push("Internet Access   : " + (document.getElementById("internetBandwidth").value || 0) + " Mbps | " + (document.getElementById("internetNotes").value.trim() || "-"));
+        lines.push("Internet Access   : " + (document.getElementById("internetBandwidth").value || 0) + " Mbps | Real (Public) IPs: " + (document.getElementById("internetPublicIps").value || 0) + " | Notes: " + (document.getElementById("internetNotes").value.trim() || "-"));
       }
       if (document.getElementById("toggleVpn").checked) {
         lines.push("Site-to-Site VPN  : Bandwidth " + (document.getElementById("vpnBandwidth").value || "-") + " Mbps | Tunnels: " + (document.getElementById("vpnTunnels").value || "-") + " | Notes: " + (document.getElementById("vpnNotes").value.trim() || "-"));
@@ -2940,7 +2945,7 @@
         ? "Yes — " + (document.getElementById("wanBandwidth").value || "Not specified") + " Mbps; " + (document.getElementById("wanNotes").value.trim() || "No branch notes")
         : "No — not requested") + '</td></tr>';
       netRows += '<tr><td style="font-weight:700;">Internet Connectivity</td><td>' + escapeHtml(internetRequested
-        ? "Yes — " + (document.getElementById("internetBandwidth").value || "Not specified") + " Mbps; " + (document.getElementById("internetNotes").value.trim() || "No public IP notes")
+        ? "Yes — " + (document.getElementById("internetBandwidth").value || "Not specified") + " Mbps; real (public) IPs: " + (document.getElementById("internetPublicIps").value || "Not specified") + "; notes: " + (document.getElementById("internetNotes").value.trim() || "None")
         : "No — not requested") + '</td></tr>';
       netRows += '<tr><td style="font-weight:700;">Site-to-Site VPN</td><td>' + escapeHtml(s2sVpnRequested
         ? "Yes — bandwidth: " + (document.getElementById("vpnBandwidth").value || "Not specified") + " Mbps; tunnels: " + (document.getElementById("vpnTunnels").value || "Not specified") + "; notes: " + (document.getElementById("vpnNotes").value.trim() || "None")
