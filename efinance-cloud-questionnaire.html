@@ -2960,6 +2960,7 @@
           const emailPayload = {
             subject: "VDC Questionnaire Submission – " + org + " – " + reference,
             replyTo: document.getElementById("contactEmail").value.trim(),
+            customerName: document.getElementById("contactName").value.trim(),
             reference: reference,
             submittedAtCairo: cairoTimestamp,
             // Email body = contact & project info only; the full specification is in the attached PDF.
