@@ -2947,7 +2947,8 @@
             replyTo: document.getElementById("contactEmail").value.trim(),
             reference: reference,
             submittedAtCairo: cairoTimestamp,
-            summary: buildPlainTextSummary(),
+            // Email body = contact & project info only; the full specification is in the attached PDF.
+            summary: buildPlainTextSummary().split("\n2. MAIN SITE")[0].replace(/\s+$/, "") + "\n\n--------------------------------------------------------------------\nThe full technical specification is in the attached PDF.\n",
             pdfName: "Cloud Questionnaire - " + safeOrg + " - " + reference + ".pdf",
             pdfBase64: pdfBase64
           };
