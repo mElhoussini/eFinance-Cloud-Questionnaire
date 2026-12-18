@@ -1456,6 +1456,7 @@
       document.getElementById("drReplicaNote").classList.toggle("hidden", !replica);
       document.getElementById("drAddVmWrap").classList.toggle("hidden", replica);
       if (replica) syncDrReplica(true); else lockDrRows(false);
+      renumberVmRows();
     }
     function setVmMode(site, mode) {
       vmInputMode[site] = mode === "upload" ? "upload" : (mode === "replica" && site === "dr" ? "replica" : "manual");
@@ -2350,7 +2351,7 @@
         '<div id="vmRow_' + id + '" class="vm-row border border-slate-200 rounded-2xl p-4 bg-slate-50/70 space-y-3" data-vm-site="' + siteVal + '">' +
         '  <input type="hidden" name="VM_Site[]" value="' + siteVal + '" />' +
         '  <div class="flex items-center justify-between">' +
-        '    <span class="text-xs font-extrabold uppercase text-[#0b2249]">VM Specification #' + id + '</span>' + removeBtn +
+        '    <span class="vm-title text-xs font-extrabold uppercase text-[#0b2249]">VM Specification #' + id + '</span>' + removeBtn +
         '  </div>' +
         '  <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">' +
         '    <div class="sm:col-span-3">' +
@@ -2399,6 +2400,17 @@
         '  </div>' +
         '</div>';
       container.insertAdjacentHTML("beforeend", html);
+      renumberVmRows();
+    }
+
+    // Number VMs by position in each site; DR replica VMs reuse the Main Site number with a -DR suffix.
+    function renumberVmRows() {
+      [["vmRowsContainer", ""], ["drVmRowsContainer", vmInputMode.dr === "replica" ? "-DR" : ""]].forEach(function(pair) {
+        document.querySelectorAll("#" + pair[0] + " .vm-row").forEach(function(row, index) {
+          const title = row.querySelector(".vm-title");
+          if (title) title.textContent = "VM Specification #" + (index + 1) + pair[1];
+        });
+      });
     }
 
     function removeVmRow(id) {
@@ -2409,6 +2421,7 @@
         el.querySelectorAll("input:not([type=hidden])").forEach(function(input) { input.value = ""; });
         const role = el.querySelector(".vm-role"); if (role) role.value = "";
       } else el.remove();
+      renumberVmRows();
       recalculateTotals();
       saveDraft();
     }
