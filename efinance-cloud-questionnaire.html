@@ -486,7 +486,7 @@
                   <button type="button" id="drVmModeUploadBtn" onclick="setVmMode('dr','upload')" class="px-4 py-3 rounded-xl border text-sm font-bold text-left transition">2. Upload a sizing document (bulk)</button>
                   <button type="button" id="drVmModeReplicaBtn" onclick="setVmMode('dr','replica')" class="px-4 py-3 rounded-xl border text-sm font-bold text-left transition">3. Replicate the Main Site (same configuration)</button>
                 </div>
-                <div id="drVmManual" class="space-y-4"><div id="drReplicaNote" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">The DR Site will use <strong>exactly the same VM configuration as the Main Site</strong>. Any change you make in the Main Site is copied here automatically. To adjust the DR VMs separately, switch to <em>Enter VMs one by one</em> (the copied VMs stay as a starting point).</div><div id="drVmRowsContainer" data-vm-site="DR Site" class="space-y-4"></div><div id="drVmLiveTotals" class="text-xs font-semibold text-slate-600 bg-slate-100 rounded-lg px-3 py-2">DR Site totals: 0 VMs · 0 vCPU · 0 GB RAM · 0 TB storage</div><div id="drAddVmWrap" class="flex justify-end"><button type="button" onclick="addVmRow(null, 'drVmRowsContainer')" class="px-5 py-3 bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold rounded-xl shadow-sm transition">+ Add DR Site VM</button></div></div>
+                <div id="drVmManual" class="space-y-4"><div id="drReplicaNote" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">The DR Site will use <strong>exactly the same VM configuration as the Main Site</strong>. Any change you make in the Main Site is copied here automatically. To adjust the DR VMs separately, switch to <em>Enter VMs one by one</em> (the copied VMs stay as a starting point).</div><div id="drReplicaScopeWrap" class="hidden"><label for="drReplicaScope" class="block text-xs font-bold text-slate-700 mb-1.5">What do you want to replicate? <span class="text-red-600">*</span></label><select id="drReplicaScope" onchange="clearFieldError(this); syncDrReplica(true); recalculateTotals(); saveDraft()" class="w-full sm:max-w-md rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500"><option value="">Select what to replicate…</option><option value="production">Production environment only</option><option value="all">All environments</option></select></div><div id="drVmRowsContainer" data-vm-site="DR Site" class="space-y-4"></div><div id="drVmLiveTotals" class="text-xs font-semibold text-slate-600 bg-slate-100 rounded-lg px-3 py-2">DR Site totals: 0 VMs · 0 vCPU · 0 GB RAM · 0 TB storage</div><div id="drAddVmWrap" class="flex justify-end"><button type="button" onclick="addVmRow(null, 'drVmRowsContainer')" class="px-5 py-3 bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold rounded-xl shadow-sm transition">+ Add DR Site VM</button></div></div>
                 <div id="drVmUpload" class="hidden space-y-3">
                   <label id="drVmDocDropzone" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-xl p-5 cursor-pointer bg-slate-50 hover:bg-emerald-50/20 transition">
                     <svg class="w-7 h-7 text-[#0b2249] mb-1.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" /></svg>
@@ -1414,11 +1414,22 @@
     /* DR replica: copy the Main Site VMs into the DR container and keep them in sync. */
     let drReplicaSignature = "";
     function mainVmRowsData() {
-      const rows = Array.from(document.querySelectorAll("#vmRowsContainer .vm-row")).map(function(r) {
-        return [r.querySelector(".vm-env").value, r.querySelector(".vm-role").value, r.querySelector(".vm-os").value, r.querySelector(".vm-qty").value, r.querySelector(".vm-cpu").value, r.querySelector(".vm-ram").value, r.querySelector(".vm-disk").value];
+      const rows = Array.from(document.querySelectorAll("#vmRowsContainer .vm-row")).map(function(r, i) {
+        return [r.querySelector(".vm-env").value, r.querySelector(".vm-role").value, r.querySelector(".vm-os").value, r.querySelector(".vm-qty").value, r.querySelector(".vm-cpu").value, r.querySelector(".vm-ram").value, r.querySelector(".vm-disk").value, i + 1];
       });
-      const used = rows.filter(function(a) { return a.some(function(v) { return String(v).trim() !== ""; }); });
-      return used.length ? used : [["", "", "", "", "", "", ""]];
+      const used = rows.filter(function(a) { return a.slice(0, 7).some(function(v) { return String(v).trim() !== ""; }); });
+      return used.length ? used : [["", "", "", "", "", "", "", 1]];
+    }
+    // Rows of the Main Site that the DR replica copies, according to the chosen scope.
+    function drReplicaRows() {
+      const scope = document.getElementById("drReplicaScope").value;
+      if (isVmUpload("main") || !scope) return [];
+      const rows = mainVmRowsData();
+      return scope === "production" ? rows.filter(function(a) { return a[0] === "Production"; }) : rows;
+    }
+    function drReplicaScopeText() {
+      const scope = document.getElementById("drReplicaScope").value;
+      return scope === "production" ? "Production environment only" : (scope === "all" ? "all environments" : "scope not selected");
     }
     function lockDrRows(lock) {
       const dr = document.getElementById("drVmRowsContainer");
@@ -1427,13 +1438,18 @@
     }
     function syncDrReplica(force) {
       if (vmInputMode.dr !== "replica") return;
-      const data = isVmUpload("main") ? [] : mainVmRowsData();
-      const sig = JSON.stringify(data);
+      const data = drReplicaRows();
+      const sig = JSON.stringify([document.getElementById("drReplicaScope").value, data]);
       const dr = document.getElementById("drVmRowsContainer");
       if (!force && sig === drReplicaSignature && dr.querySelectorAll(".vm-row").length === data.length) return;
       drReplicaSignature = sig;
       dr.innerHTML = "";
-      data.forEach(function(a) { addVmRow({ env: a[0], role: a[1], os: a[2], qty: a[3], cpu: a[4], ram: a[5], disk: a[6] }, "drVmRowsContainer"); });
+      data.forEach(function(a) {
+        addVmRow({ env: a[0], role: a[1], os: a[2], qty: a[3], cpu: a[4], ram: a[5], disk: a[6] }, "drVmRowsContainer");
+        const rowsNow = document.querySelectorAll("#drVmRowsContainer .vm-row");
+        rowsNow[rowsNow.length - 1].dataset.mainIdx = a[7];
+      });
+      renumberVmRows();
       lockDrRows(true);
       const totals = document.getElementById("drVmLiveTotals");
       if (totals) { const t = getVmTotals("drVmRowsContainer"); totals.textContent = "DR Site totals: " + t.vms + " VMs · " + t.cpu + " vCPU · " + t.ram + " GB RAM · " + formatTb(t.disk) + " TB storage"; }
@@ -1455,7 +1471,8 @@
       const replica = vmInputMode.dr === "replica";
       document.getElementById("drReplicaNote").classList.toggle("hidden", !replica);
       document.getElementById("drAddVmWrap").classList.toggle("hidden", replica);
-      if (replica) syncDrReplica(true); else lockDrRows(false);
+      document.getElementById("drReplicaScopeWrap").classList.toggle("hidden", !(replica && !isVmUpload("main")));
+      if (replica) syncDrReplica(true); else { lockDrRows(false); document.querySelectorAll("#drVmRowsContainer .vm-row").forEach(function(r) { delete r.dataset.mainIdx; }); }
       renumberVmRows();
     }
     function setVmMode(site, mode) {
@@ -2152,10 +2169,25 @@
       return true;
     }
 
+    function validateDrReplica(showErrors) {
+      const sel = document.getElementById("drReplicaScope");
+      if (isVmUpload("main")) { sel.classList.remove("input-error"); return true; }
+      if (!sel.value) {
+        sel.classList.add("input-error");
+        if (showErrors) { showAlert("<strong>DR Site — required:</strong> choose what to replicate from the Main Site (Production environment only, or All environments)."); setTimeout(function() { sel.scrollIntoView({ behavior: "smooth", block: "center" }); }, 150); }
+        return false;
+      }
+      sel.classList.remove("input-error");
+      if (!drReplicaRows().some(function(a) { return String(a[3]).trim() !== "" || String(a[1]).trim() !== ""; })) {
+        if (showErrors) showAlert("<strong>DR Site:</strong> the Main Site has no " + (sel.value === "production" ? "Production " : "") + "VMs to replicate. Choose <em>All environments</em>, change the Main Site environments, or switch to <em>Enter VMs one by one</em>.");
+        return false;
+      }
+      return true;
+    }
     function validateStep2(showErrors) {
       syncDrReplica();
       const mainValid = isVmUpload("main") ? validateVmDoc("main", showErrors) : validateVmContainer("vmRowsContainer", showErrors);
-      const drValid = !document.getElementById("toggleDr").checked || (isVmUpload("dr") ? validateVmDoc("dr", showErrors) : (vmInputMode.dr === "replica" ? true : validateVmContainer("drVmRowsContainer", showErrors)));
+      const drValid = !document.getElementById("toggleDr").checked || (isVmUpload("dr") ? validateVmDoc("dr", showErrors) : (vmInputMode.dr === "replica" ? validateDrReplica(showErrors) : validateVmContainer("drVmRowsContainer", showErrors)));
       const dbValid = validateDatabaseRequirements(showErrors && mainValid && drValid);
       if (!dbValid) return false;
       if (!mainValid || !drValid) {
@@ -2408,7 +2440,7 @@
       [["vmRowsContainer", ""], ["drVmRowsContainer", vmInputMode.dr === "replica" ? "-DR" : ""]].forEach(function(pair) {
         document.querySelectorAll("#" + pair[0] + " .vm-row").forEach(function(row, index) {
           const title = row.querySelector(".vm-title");
-          if (title) title.textContent = "VM Specification #" + (index + 1) + pair[1];
+          if (title) title.textContent = "VM Specification #" + (pair[1] && row.dataset.mainIdx ? row.dataset.mainIdx : index + 1) + pair[1];
         });
       });
     }
@@ -2527,6 +2559,7 @@
           vms: vms,
           toggleDr: document.getElementById("toggleDr").checked,
           vmInputMode: { main: vmInputMode.main, dr: vmInputMode.dr },
+          drReplicaScope: document.getElementById("drReplicaScope").value,
           toggleContainer: document.getElementById("toggleContainer").checked,
           containerEnvironments: getContainerEnvironmentSpecs(),
           backupInitialValue: document.getElementById("backupInitialValue").value,
@@ -2650,6 +2683,7 @@
         const drVms = savedVms.filter(function(vm) { return vm.site === "DR"; });
         if (mainVms.length) mainVms.forEach(function(vm) { addVmRow(vm, "vmRowsContainer"); }); else addVmRow(null, "vmRowsContainer");
         if (d.vmInputMode) { vmInputMode.main = d.vmInputMode.main === "upload" ? "upload" : "manual"; vmInputMode.dr = d.vmInputMode.dr === "upload" ? "upload" : (d.vmInputMode.dr === "replica" ? "replica" : "manual"); }
+        if (d.drReplicaScope) document.getElementById("drReplicaScope").value = d.drReplicaScope;
         applyVmModes();
         const drOn = !!d.toggleDr || drVms.length > 0;
         document.getElementById("toggleDr").checked = drOn;
@@ -2771,7 +2805,7 @@
       lines.push("DR Site Required: "+(drSelected?"Yes":"No"));
       if (drSelected) {
         lines.push("", "3. DR SITE — VM SPECIFICATIONS", "--------------------------------------------------------------------");
-        if (vmInputMode.dr === "replica" && !vmUsesDocument("dr")) lines.push("DR Site is a replica of the Main Site (identical configuration).");
+        if (vmInputMode.dr === "replica" && !vmUsesDocument("dr")) lines.push("DR Site is a replica of the Main Site (identical configuration) — replicated: " + drReplicaScopeText() + ".");
         (vmUsesDocument("dr") ? [] : Array.from(document.querySelectorAll("#drVmRowsContainer .vm-row"))).forEach(function(row, idx) { const role=row.querySelector(".vm-role").value.trim(), qty=Number(row.querySelector(".vm-qty").value)||0; if(role||qty) lines.push((idx+1)+". ["+row.querySelector(".vm-env").value+"] "+(role||"-")+" | QTY: "+qty+" | vCPU: "+(row.querySelector(".vm-cpu").value||0)+" | RAM: "+(row.querySelector(".vm-ram").value||0)+" GB | Storage: "+formatTb(row.querySelector(".vm-disk").value)+" TB | OS: "+row.querySelector(".vm-os").value); });
         lines.push(vmUsesDocument("dr") ? vmUploadNote("dr") : "DR Site totals: "+drTotals.vms+" VMs | "+drTotals.cpu+" vCPU | "+drTotals.ram+" GB RAM | "+formatTb(drTotals.disk)+" TB storage");
       }
@@ -2950,7 +2984,7 @@
         const rows=vmTableRows(containerId); html += "<div class=\"pdf-section-title\">"+title+"</div><table class=\"pdf-table\"><thead><tr><th>Environment</th><th>VM Role</th><th>Operating System</th><th>QTY</th><th>vCPU / VM</th><th>RAM / VM</th><th>Storage / VM</th></tr></thead><tbody>"+(rows||"<tr><td colspan=\"7\">No VM specifications entered.</td></tr>")+"<tr style=\"font-weight:800;background:#e2e8f0;\"><td colspan=\"3\">"+title+" TOTAL</td><td>"+totals.vms+" VMs</td><td>"+totals.cpu+" vCPU</td><td>"+totals.ram+" GB</td><td>"+formatTb(totals.disk)+" TB</td></tr></tbody></table>";
       }
       addVmSiteTable("2. Main Site — VM Specifications", "vmRowsContainer", mainTotals);
-      if (drSelected) addVmSiteTable("3. DR Site — VM Specifications" + (vmInputMode.dr === "replica" ? " (replica of the Main Site)" : ""), "drVmRowsContainer", drTotals);
+      if (drSelected) addVmSiteTable("3. DR Site — VM Specifications" + (vmInputMode.dr === "replica" ? " (replica of the Main Site — " + drReplicaScopeText() + ")" : ""), "drVmRowsContainer", drTotals);
       const totalVmTotals={vms:mainTotals.vms+drTotals.vms,cpu:mainTotals.cpu+drTotals.cpu,ram:mainTotals.ram+drTotals.ram,disk:mainTotals.disk+drTotals.disk};
       if (anyVmUpload) html += "<div class=\"pdf-section-title\">Consolidated Infrastructure Summary</div><table class=\"pdf-table\"><tbody><tr><td>Totals are not calculated because the VM sizing for one or more sites is provided in an attached document.</td></tr></tbody></table>"; else html += "<div class=\"pdf-section-title\">Consolidated Infrastructure Summary</div><table class=\"pdf-table\"><thead><tr><th>Site</th><th>VMs</th><th>vCPU</th><th>RAM (GB)</th><th>Storage (TB)</th></tr></thead><tbody>"+
         "<tr><td>Main Site</td><td>"+mainTotals.vms+"</td><td>"+mainTotals.cpu+"</td><td>"+mainTotals.ram+"</td><td>"+formatTb(mainTotals.disk)+"</td></tr>"+
