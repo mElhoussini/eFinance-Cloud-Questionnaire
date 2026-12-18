@@ -1237,6 +1237,8 @@
     const TARGET_EMAIL = "cloud-tech-sales@efinance.com.eg";
     // Web3Forms public access key (free plan: text summary only, no attachments). Leave empty to keep using FormSubmit.
     const WEB3FORMS_ACCESS_KEY = "";
+    // Google Apps Script web app URL (ends with /exec). When set, the PDF and diagram are emailed as attachments through it.
+    const APPS_SCRIPT_URL = "";
     const DRAFT_KEY = "efinance_vdc_questionnaire_draft_v1";
 
     const STEP_DEFS = [
@@ -1636,6 +1638,14 @@
       const blob = await new Promise(function(resolve) { canvas.toBlob(resolve, "image/jpeg", 0.8); });
       if (!blob || blob.size >= file.size) return file;
       return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
+    }
+    function blobToBase64(blob) {
+      return new Promise(function(resolve, reject) {
+        const reader = new FileReader();
+        reader.onload = function() { resolve(String(reader.result).split(",")[1] || ""); };
+        reader.onerror = function() { reject(reader.error || new Error("Could not read the file")); };
+        reader.readAsDataURL(blob);
+      });
     }
     function formatMb(bytes) { return (bytes / 1048576).toFixed(1) + " MB"; }
     function removeDiagram() {
@@ -2850,7 +2860,7 @@
       const submitButton = this.querySelector('button[type="submit"]');
       const originalButtonText = submitButton ? submitButton.textContent : "";
       try {
-        if (WEB3FORMS_ACCESS_KEY) {
+        if (WEB3FORMS_ACCESS_KEY && !APPS_SCRIPT_URL) {
           if (submitButton) { submitButton.disabled = true; submitButton.textContent = "Sending…"; }
           const contactName = document.getElementById("contactName").value.trim();
           const contactEmail = document.getElementById("contactEmail").value.trim();
@@ -2930,6 +2940,38 @@
         const pdfInput = document.getElementById("generatedPdfAttachment");
         pdfInput.files = fileTransfer.files;
         closePdfPreview();
+
+        if (APPS_SCRIPT_URL) {
+          const emailPayload = {
+            subject: "VDC Questionnaire Submission – " + org + " – " + reference,
+            replyTo: document.getElementById("contactEmail").value.trim(),
+            reference: reference,
+            submittedAtCairo: cairoTimestamp,
+            summary: buildPlainTextSummary(),
+            pdfName: "Cloud Questionnaire - " + safeOrg + " - " + reference + ".pdf",
+            pdfBase64: pdfBase64
+          };
+          if (diagram) {
+            emailPayload.diagramName = diagram.name;
+            emailPayload.diagramType = diagram.type || "application/octet-stream";
+            emailPayload.diagramBase64 = await blobToBase64(diagram);
+          }
+          let scriptJson = null;
+          try {
+            // No Content-Type header on purpose: a plain-text POST avoids a CORS preflight, which Apps Script does not answer.
+            const scriptResponse = await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(emailPayload) });
+            scriptJson = await scriptResponse.json();
+          } catch (scriptError) {
+            throw new Error("Could not reach the email service (" + (scriptError.message || "network error") + "). Please try again.");
+          }
+          if (!scriptJson || !scriptJson.success) throw new Error("The email service did not accept the submission" + (scriptJson && scriptJson.message ? ": " + String(scriptJson.message).replace(/\.+$/, "") : "") + ".");
+          try { localStorage.removeItem("efinancePendingSrt"); } catch (storageError) {}
+          pendingReference = ""; inFlightSubmission = false;
+          if (submitButton) { submitButton.disabled = false; submitButton.textContent = originalButtonText; }
+          document.getElementById("toastContainer").innerHTML = "<div role=\"status\" class=\"pointer-events-auto rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 shadow-lg\"><strong>Submission sent successfully.</strong> Your reference is " + escapeHtml(reference) + ". Attachments: PDF " + formatMb(pdfBlob.size) + (diagram ? " + diagram " + formatMb(diagram.size) : "") + ". Please keep the reference for follow-up.</div>";
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
 
         // FormSubmit accepts named fields, not a custom HTML message body. Send one ordered text summary and attachments.
         document.getElementById("submissionDetailsField").value = buildPlainTextSummary();
